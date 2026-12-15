@@ -1,11 +1,20 @@
 ---
 name: ticket-workflow
-description: Enchaîne le workflow complet d'un ticket e-sign avec les agents dédiés : planification, énoncé des tests, code des tests, développement, QA puis review, avec retours en boucle. À utiliser quand un nouveau ticket (feature ou fix) est annoncé, ou via /ticket-workflow <description du ticket>.
+description: Enchaîne le workflow complet d'un ticket e-sign avec ses six rôles dédiés : planification, énoncé des tests, code des tests, développement, QA puis review, avec retours en boucle. À utiliser quand un nouveau ticket (feature ou fix) est annoncé, ou via /ticket-workflow <description du ticket> dans les outils qui exposent les skills en commande.
 ---
 
 # Workflow d'un ticket
 
-Ce workflow orchestre six agents (dans `.claude/agents/`). Chaque agent écrit son résultat dans `docs/tickets/<ticket>/`, ce qui sert de passage de relais au suivant et de trace pour l'équipe.
+Ce workflow enchaîne six rôles, définis dans `.agents/roles/<role>.md`. Chaque rôle écrit son résultat dans `docs/tickets/<ticket>/`, ce qui sert de passage de relais au suivant et de trace pour l'équipe.
+
+## Exécuter un rôle
+
+Dans la suite, « lancer `<role>` » veut dire :
+
+- **Si ton outil sait déléguer à des sous-agents** (ex. Claude Code, avec les agents de `.claude/agents/`) : délègue l'étape à un sous-agent de ce nom, ou à défaut à un sous-agent générique à qui tu demandes de lire et suivre `.agents/roles/<role>.md`. Donne-lui l'identifiant du ticket et le contexte utile.
+- **Sinon** : lis `.agents/roles/<role>.md` et joue ce rôle toi-même, puis passe au suivant. Respecte strictement ses limites (ex. le planificateur et le QA ne modifient pas le code, le développeur ne modifie pas les tests).
+
+Dans les deux cas, les fichiers de `docs/tickets/<ticket>/` restent le seul passage de relais entre les étapes.
 
 ```
 1. ticket-planner     → 01-plan.md
@@ -20,7 +29,7 @@ Ce workflow orchestre six agents (dans `.claude/agents/`). Chaque agent écrit s
 
 0. **Nommer le ticket** : déduis un identifiant court en kebab-case à partir de la demande (ex. `ESIGN-12-validation-appel`) et annonce-le.
 
-1. **Planifier** : lance l'agent `ticket-planner` avec le texte complet du ticket.
+1. **Planifier** : lance `ticket-planner` avec le texte complet du ticket.
    - Si le plan contient des **questions ouvertes**, présente-les à l'utilisateur et **attends sa réponse** avant de continuer. Mets ensuite le plan à jour.
    - Montre un résumé du plan et demande une validation rapide avant la suite.
 
@@ -50,4 +59,4 @@ Ne fais **ni commit ni push** sans que l'utilisateur le demande. Propose un mess
 
 ## Raccourcis
 
-L'utilisateur peut demander une seule étape (« planifie ce ticket », « fais juste la review ») : lance alors uniquement l'agent concerné.
+L'utilisateur peut demander une seule étape (« planifie ce ticket », « fais juste la review ») : lance alors uniquement le rôle concerné.
