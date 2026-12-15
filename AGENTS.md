@@ -23,7 +23,7 @@ Projet IPSSI. Le client est un **centre de formation** qui veut un système d'é
 3. Il **fait l'appel** : Présent / Retard / Absent pour chaque inscrit.
 4. Il **valide l'appel** : le **QR tournant** s'affiche au tableau (le code change toutes les 30 s).
 5. L'apprenant scanne avec l'appareil photo de son téléphone et signe. Le serveur vérifie, dans l'ordre :
-   1. utilisateur authentifié par token valide (sinon connexion, puis retour au scan) ;
+   1. utilisateur authentifié par une session valide (sinon connexion, puis retour au scan) ;
    2. QR valide et non expiré (code courant ou précédent accepté) ;
    3. séance ouverte et appel validé ;
    4. inscription active dans la classe de la séance ;
@@ -39,16 +39,24 @@ Maquettes : https://claude.ai/artifact/Gb2M6wXeq6s6dnhLzR8kab
 Deux applications dans ce dépôt, qui communiquent uniquement en HTTP/JSON :
 
 - **`api/`** : **AdonisJS v7** (Node.js 24) en **API JSON** (pas d'Inertia, pas de vues serveur).
-  - Authentification par **access tokens** (guard `access_tokens`), envoyés dans l'en-tête `Authorization: Bearer <token>`. Pas de session ni de CSRF ; **CORS** limité à l'origine du front.
+  - Authentification par **session dans un cookie `httpOnly`** (guard `session`), cookie `Secure` et `SameSite=Lax`. Protection **CSRF** par Shield (cookie `XSRF-TOKEN` renvoyé par le front dans l'en-tête `X-XSRF-TOKEN`).
   - **PostgreSQL** via **Lucid** (ORM).
   - **VineJS** (validation), **Bouncer** (droits par rôle), **Transmit** (SSE, signatures en direct), **Mail** (lien magique), **Limiter** (anti-abus sur le scan et la connexion).
   - Tests : **Japa** (`node ace test`).
 - **`front/`** : **React + Vite** (SPA), en **PWA** (aucune installation pour l'apprenant), UI basée sur les maquettes. Il ne contient aucune règle métier : il appelle l'API et affiche ses réponses.
-- Docker Compose (api + front + Postgres), hébergement en Europe (RGPD).
+- Docker Compose (api + front + Postgres) derrière un **reverse proxy sur un seul domaine** : `/` sert le front, `/api` (et `/__transmit`) redirige vers Adonis. Front et API ont donc la même origine : pas de CORS à ouvrir, et le cookie de session est envoyé automatiquement. Hébergement en Europe (RGPD), en HTTPS uniquement (HSTS).
 
-Points d'attention liés aux tokens :
-- `EventSource` (SSE) ne peut pas envoyer d'en-tête `Authorization` : l'autorisation des canaux Transmit doit être prévue explicitement.
-- Le token stocké côté navigateur est exposé en cas de XSS : durée de vie limitée, révocation à la déconnexion, pas de HTML injecté sans échappement.
+Pourquoi une session par cookie plutôt que des tokens (choix de l'équipe) :
+- le JavaScript de la page ne peut pas lire un cookie `httpOnly` : une faille XSS ou une dépendance npm compromise ne peut pas voler la session pour la réutiliser ailleurs ;
+- le flux SSE (Transmit, `EventSource`) envoie le cookie tout seul : l'autorisation des canaux se fait avec la session, sans bricolage ;
+- le front n'a aucun secret à stocker ni à ajouter aux requêtes.
+
+Points d'attention liés aux sessions :
+- **CSRF** : toute requête qui modifie des données (POST, PUT, PATCH, DELETE) doit passer la vérification CSRF de Shield ; aucune action ne se fait en GET.
+- **Durée et déconnexion** : session limitée (ex. une journée), détruite côté serveur à la déconnexion ; vérifier que l'identifiant de session est régénéré à la connexion.
+- **XSS** reste à éviter (pendant que la page est ouverte, un script injecté agit au nom de l'utilisateur) : pas de `dangerouslySetInnerHTML`, CSP stricte, peu de dépendances front.
+- **PWA** : le service worker ne met jamais en cache les réponses `/api` (données personnelles).
+- **En développement** : le serveur Vite redirige `/api` et `/__transmit` vers Adonis (option `server.proxy`), pour garder une seule origine comme en production.
 
 ## Modèle de données
 
@@ -74,7 +82,7 @@ Dates en `timestamptz` partout ; l'heure de signature est celle du **serveur**.
 
 ## Règles métier à ne jamais casser
 
-- Le `user_id` d'une action vient **toujours** de `auth.user` (le propriétaire du token), jamais du corps ou des paramètres de la requête.
+- Le `user_id` d'une action vient **toujours** de `auth.user` (l'utilisateur de la session), jamais du corps ou des paramètres de la requête.
 - Un apprenant ne signe **que sa propre** ligne d'émargement, **une seule fois**, et seulement s'il a été marqué Présent ou Retard.
 - Le QR n'est affiché qu'**après validation de l'appel** ; un seul QR par séance ; le code affiché tourne toutes les 30 s.
 - Un formateur n'agit que sur **ses** séances, et seulement sur la séance en cours.
@@ -94,11 +102,17 @@ api/
   app/models/        Lucid + relations
   start/routes.ts    routes de l'API, préfixées /api
   tests/unit/        services
-  tests/functional/  routes HTTP (appels JSON avec token)
-front/
-  src/pages/         pages React (par rôle : admin/, formateur/, apprenant/)
-  src/components/    composants réutilisables
-  src/api/           client HTTP : un seul endroit qui appelle l'API et ajoute le token
+  tests/functional/  routes HTTP (appels JSON, utilisateur connecté via loginAs)
+front/src/
+  App.tsx            toutes les routes (React Router), regroupées par rôle
+  api/               SEUL endroit qui appelle l'API : client.ts (fetch avec credentials,
+                     en-tête X-XSRF-TOKEN, redirection vers /login sur 401) + un fichier par domaine
+  api/types.ts       types des réponses de l'API : le contrat entre front et API
+  auth/              AuthContext (utilisateur courant via GET /api/me) et RequireRole
+  pages/             une page par écran, par rôle : admin/, formateur/, apprenant/
+  components/        composants réutilisables, qui n'appellent jamais l'API
+  hooks/             useApi (chargement), useRotatingQr, useSeanceLive (Transmit)
+  utils/             formatage des dates (français, Europe/Paris)
 docs/tickets/        plans, énoncés de tests, QA et reviews de chaque ticket
 ```
 
@@ -155,6 +169,6 @@ Pour modifier une skill ou un rôle, éditer uniquement `.agents/`. Pour ajouter
 1. **Socle** : migrations, modèles, seeds de démo, authentification, rôles et policies.
 2. **Parcours cœur** : emploi du temps formateur → appel → validation → QR tournant → scan + vérifications → signature → suivi en direct → clôture.
 3. **Admin minimal** : créer une séance, gérer utilisateurs, classes et inscriptions (le seed peut suffire au début).
-4. **Bonus si le temps le permet** : historique apprenant, export PDF de la feuille d'émargement, lien magique (sinon mot de passe ; le lien renvoie un token), PWA installable.
+4. **Bonus si le temps le permet** : historique apprenant, export PDF de la feuille d'émargement, lien magique (sinon mot de passe ; le lien ouvre une session), PWA installable.
 
 Quand une demande sort de ces priorités, le signaler avant de la commencer.

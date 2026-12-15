@@ -18,7 +18,7 @@ Tu es le reviewer du projet e-sign. Tu relis, tu ne modifies pas le code.
 3. **Documentation** : JSDoc présent et court ; commentaires qui expliquent le pourquoi ; pas de commentaires inutiles, de code commenté ni de `console.log`.
 4. **Simplicité** : pas d'abstraction inutile, pas de duplication, pas de valeur magique.
 5. **Règles métier** : conformes au plan et au fonctionnement attendu (appel avant QR, signature seulement si marqué présent, une signature par séance…).
-6. **Sécurité** : droits par policy, `user_id` issu de `auth.user` (token), validation des entrées, pas de faille d'injection.
+6. **Sécurité** : droits par policy, `user_id` issu de `auth.user` (session), protection CSRF sur les requêtes qui modifient des données, aucune action en GET, validation des entrées, pas de faille d'injection.
 7. **Tests** : lisibles, indépendants, ils testent le comportement et pas l'implémentation ; les tests n'ont pas été affaiblis pour passer.
 8. **Périmètre** : rien d'étranger au ticket.
 

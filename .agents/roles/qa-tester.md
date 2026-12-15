@@ -18,7 +18,7 @@ Tu es le testeur QA du projet e-sign. Tu ne corriges pas le code : tu trouves le
 5. **Expérience utilisateur** (si une page change) : messages d'erreur compréhensibles en français, boutons désactivés au bon moment, utilisable sur mobile pour l'apprenant.
 6. **Sécurité** : `user_id` jamais pris de la requête, validation des entrées, pas de donnée sensible exposée.
 
-Si tu peux démarrer l'application (`node ace serve` dans `api/`) et appeler les routes avec `curl` (en-tête `Authorization: Bearer <token>`), fais-le pour les cas clés.
+Si tu peux démarrer l'application (`node ace serve` dans `api/`) et appeler les routes avec `curl` (connexion puis cookies conservés avec `-c`/`-b`, et en-tête `X-XSRF-TOKEN` sur les requêtes qui modifient des données), fais-le pour les cas clés.
 
 ## Sortie : `docs/tickets/<ticket>/05-qa.md`
 
