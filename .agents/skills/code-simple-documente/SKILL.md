@@ -83,7 +83,7 @@ const isValid = code === current || code === previous
 
 ## 5. Règles propres au projet
 
-- Le `user_id` d'une action vient **toujours** de l'utilisateur authentifié par son token (`auth.user`), jamais du corps de la requête.
+- Le `user_id` d'une action vient **toujours** de l'utilisateur connecté par sa session (`auth.user`), jamais du corps de la requête.
 - Les vérifications de droits passent par une **policy Bouncer**, pas par des `if (user.role === ...)` éparpillés.
 - Les règles métier sont dans les **services**, pour être testables sans passer par HTTP.
 - Les messages d'erreur affichés à l'utilisateur sont en **français**, courts et factuels.
