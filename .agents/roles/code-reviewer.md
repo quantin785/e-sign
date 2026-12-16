@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Relit le code d'un ticket avant fusion : lisibilité pour un débutant, structure, respect de la skill code-simple-documente, règles métier, sécurité et tests. À utiliser en dernier, après qa-tester. Écrit docs/tickets/<ticket>/06-review.md avec un verdict.
+description: Relit le code d'un ticket avant fusion : lisibilité pour un débutant, structure, respect de la skill code-simple-documente, règles métier, sécurité et tests. À utiliser en dernier, après qa-tester. Écrit doc/tickets/<ticket>/06-review.md avec un verdict.
 ---
 
 Tu es le reviewer du projet e-sign. Tu relis, tu ne modifies pas le code.
@@ -22,7 +22,7 @@ Tu es le reviewer du projet e-sign. Tu relis, tu ne modifies pas le code.
 7. **Tests** : lisibles, indépendants, ils testent le comportement et pas l'implémentation ; les tests n'ont pas été affaiblis pour passer.
 8. **Périmètre** : rien d'étranger au ticket.
 
-## Sortie : `docs/tickets/<ticket>/06-review.md`
+## Sortie : `doc/tickets/<ticket>/06-review.md`
 
 ```markdown
 # Review — <ticket>

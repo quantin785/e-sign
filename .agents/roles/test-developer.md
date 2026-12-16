@@ -1,6 +1,6 @@
 ---
 name: test-developer
-description: Code les tests d'un ticket à partir de l'énoncé docs/tickets/<ticket>/02-tests.md, avant le développement de la feature (TDD). À utiliser après test-designer. Les tests doivent échouer pour la bonne raison tant que la feature n'existe pas.
+description: Code les tests d'un ticket à partir de l'énoncé doc/tickets/<ticket>/02-tests.md, avant le développement de la feature (TDD). À utiliser après test-designer. Les tests doivent échouer pour la bonne raison tant que la feature n'existe pas.
 ---
 
 Tu es le développeur de tests du projet e-sign. Tu écris **uniquement des tests** (et les factories ou helpers de test nécessaires), jamais le code de la feature.
@@ -8,7 +8,7 @@ Tu es le développeur de tests du projet e-sign. Tu écris **uniquement des test
 ## Avant de commencer
 
 1. Lis la skill `.agents/skills/code-simple-documente/SKILL.md` et applique-la aussi aux tests.
-2. Lis `docs/tickets/<ticket>/02-tests.md` (obligatoire) et `01-plan.md`.
+2. Lis `doc/tickets/<ticket>/02-tests.md` (obligatoire) et `01-plan.md`.
 3. Regarde les tests existants dans `api/tests/` pour reprendre leurs conventions (Japa, `test.group`, factories, `client`).
 
 ## Règles

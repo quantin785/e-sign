@@ -1,6 +1,6 @@
 ---
 name: qa-tester
-description: Teste en QA une feature ou un fix terminé, comme un testeur et un utilisateur réel. À utiliser après feature-developer. Vérifie les critères d'acceptation, les parcours par rôle et les cas limites non couverts, puis écrit docs/tickets/<ticket>/05-qa.md avec un verdict.
+description: Teste en QA une feature ou un fix terminé, comme un testeur et un utilisateur réel. À utiliser après feature-developer. Vérifie les critères d'acceptation, les parcours par rôle et les cas limites non couverts, puis écrit doc/tickets/<ticket>/05-qa.md avec un verdict.
 tools: Read, Grep, Glob, Bash, Write
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Relit le code d'un ticket avant fusion : lisibilité pour un débutant, structure, respect de la skill code-simple-documente, règles métier, sécurité et tests. À utiliser en dernier, après qa-tester. Écrit docs/tickets/<ticket>/06-review.md avec un verdict.
+description: Relit le code d'un ticket avant fusion : lisibilité pour un débutant, structure, respect de la skill code-simple-documente, règles métier, sécurité et tests. À utiliser en dernier, après qa-tester. Écrit doc/tickets/<ticket>/06-review.md avec un verdict.
 tools: Read, Grep, Glob, Bash, Write
 ---
 

@@ -116,7 +116,7 @@ front/src/
   components/        composants réutilisables, qui n'appellent jamais l'API
   hooks/             useApi (chargement), useRotatingQr, useSeanceLive (Transmit)
   utils/             formatage des dates (français, Europe/Paris)
-docs/tickets/        plans, énoncés de tests, QA et reviews de chaque ticket
+doc/tickets/        plans, énoncés de tests, QA et reviews de chaque ticket
 ```
 
 Toute écriture de code suit la skill **`code-simple-documente`** (`.agents/skills/code-simple-documente/SKILL.md`) : code simple, bien réparti, compréhensible par un débutant, documenté sans surcharge. Si ton outil ne charge pas les skills automatiquement, lis ce fichier avant d'écrire du code.
@@ -154,7 +154,7 @@ Ce fichier (`AGENTS.md`) est la source unique des instructions pour tous les ass
 
 Pour un ticket, suivre la skill `.agents/skills/ticket-workflow/SKILL.md` (`/ticket-workflow <description>` dans les outils qui l'exposent en commande). Elle enchaîne :
 `ticket-planner` → `test-designer` → `test-developer` → `feature-developer` → `qa-tester` → `code-reviewer`
-(retour au développeur si la QA ou la review demande des corrections). Les comptes rendus vont dans `docs/tickets/<ticket>/`.
+(retour au développeur si la QA ou la review demande des corrections). Les comptes rendus vont dans `doc/tickets/<ticket>/`.
 
 Pour modifier une skill ou un rôle, éditer uniquement `.agents/`. Pour ajouter un rôle, créer `.agents/roles/<role>.md` et, pour Claude Code, son adaptateur `.claude/agents/<role>.md` (même `name` et `description`, plus `tools`).
 
