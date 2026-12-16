@@ -59,7 +59,7 @@ Statuts : ⬜ à faire · 🟡 en cours · 🔵 PR ouverte · ✅ fusionné · �
 
 | Ordre | Ticket | Titre | Dépend de (zone B uniquement) | Statut | PR |
 |---|---|---|---|---|---|
-| 0 | ESIGN-02 | Socle front et Docker : SPA, client API, connexion, layouts | — | ⬜ | |
+| 0 | ESIGN-02 | Socle front et Docker : SPA, client API, connexion, layouts | — | 🟡 | |
 | 1 | ESIGN-04 | Emploi du temps formateur et détail de séance | 02 | ⬜ | |
 | 2 | ESIGN-11 | Admin : créer et modifier les séances (chevauchement) | 02 | ⬜ | |
 | 3 | ESIGN-12 | Admin : comptes, classes et inscriptions | 02 | ⬜ | |
@@ -345,4 +345,4 @@ Chacun écrit **uniquement dans sa section** (décision, blocage, changement de 
 
 | Date | Événement |
 |---|---|
-| | |
+| 2026-12-16 | ESIGN-02 développé (tests Vitest au vert, lint et build OK). Maquettes consultées (connexion desktop et mobile, en-têtes formateur, admin, apprenant) : thème repris dans `index.css`. Linter : oxlint conservé, règle `react/no-danger` en erreur (au lieu d'ESLint `no-restricted-syntax`). Docker vérifié avec `up --no-deps db frontend` ; démo de bout en bout à faire après la fusion d'ESIGN-01. |
