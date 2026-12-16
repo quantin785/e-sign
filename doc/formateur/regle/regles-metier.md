@@ -60,7 +60,7 @@ Un apprenant marqué Absent à l'appel ne peut pas signer : son scan est refusé
 ## R10. Clôture automatique si le formateur oublie
 
 - Si la séance n'est pas clôturée par le formateur, elle est clôturée automatiquement après `ends_at` plus une marge (par exemple 30 minutes).
-- La clôture automatique a les mêmes effets qu'une clôture manuelle : séance verrouillée, QR refusé, apprenants présents non signés passés `ABSENT`.
+- La clôture automatique a les mêmes effets qu'une clôture manuelle : séance verrouillée, QR refusé, calcul du statut final (`final_status`) de chaque apprenant.
 
 ## R11. Il ne voit que les apprenants de ses séances
 
@@ -77,5 +77,14 @@ Si le compte est désactivé (`is_active = false`), la connexion et toute action
 ## Rappel : règles liées, définies dans `AGENTS.md`
 
 - Un formateur ne peut pas avoir deux séances qui se chevauchent.
-- À la clôture, la séance est verrouillée ; les apprenants marqués présents qui n'ont pas signé passent `ABSENT`.
+- À la clôture, la séance est verrouillée et le statut final (`final_status`) de chaque apprenant est calculé ; le statut de l'appel (`status`) reste inchangé :
+
+  | Statut à l'appel | A signé ? | Statut final |
+  |---|---|---|
+  | Présent | oui | Présent |
+  | Présent | non | **Absent** |
+  | Retard | oui | Retard |
+  | Retard | non | **Absent** |
+  | Absent | — | Absent |
+  | Excusé | — | Excusé |
 - Après la clôture, plus aucune modification n'est possible, sauf par un admin.

@@ -84,16 +84,16 @@ Une clôture accidentelle bloque tous les élèves : double confirmation.
 ### 2.5 Clôture
 
 #### Parcours 5a — Clôture normale
-`Bouton « Clôturer la séance » → confirmation → récapitulatif (X signatures sur Y élèves)`
+`Bouton « Clôturer la séance » → confirmation → calcul du statut final → récapitulatif (X signatures sur Y élèves, statut final de chacun)`
 
 #### Parcours 5b — Clôture avec signatures manquantes
-`Message : « X élèves n'ont pas signé. » → clôturer quand même / prolonger la session`
+`Message : « X élèves marqués présents n'ont pas signé : ils seront comptés absents. » → clôturer quand même / prolonger la session`
 
 #### Parcours 5c — Clôture accidentelle
 `Confirmation obligatoire avant clôture`
 
 #### Parcours 5d — Clôture automatique
-`À l'heure de fin de séance → clôture automatique avec notification au formateur`
+`À l'heure de fin de séance → clôture automatique (même calcul du statut final) avec notification au formateur`
 
 
 ---

@@ -30,7 +30,7 @@ Projet IPSSI. Le client est un **centre de formation** qui veut un système d'é
    5. **apprenant marqué Présent ou Retard à l'appel** (sinon refus, signalé au formateur) ;
    6. pas encore signé.
 6. Le formateur voit les signatures en direct et peut corriger un statut (motif obligatoire, tracé).
-7. À la clôture, la séance est verrouillée ; les présents qui n'ont pas signé passent `ABSENT`.
+7. À la clôture, la séance est verrouillée et le serveur calcule le **statut final** (`final_status`) de chaque ligne : un Présent ou Retard qui a signé garde son statut, un Présent ou Retard qui n'a pas signé passe `ABSENT` ; Absent et Excusé restent tels quels. Le statut de l'appel (`status`) n'est pas modifié.
 
 Maquettes : https://claude.ai/artifact/Gb2M6wXeq6s6dnhLzR8kab
 
@@ -72,6 +72,8 @@ QR          id, seance_id → Seance (UNIQUE), secret, expires_at, created_by �
 Emargement  id, seance_id → Seance, user_id → User,
             status (PRESENT|LATE|ABSENT|EXCUSED)   ← fixé par l'appel
             signed_at, signature, method (QR|MANUAL)  ← ajouté par la signature
+            final_status (PRESENT|LATE|ABSENT|EXCUSED, nullable)  ← calculé à la clôture
+                                                                (fait partie du schéma initial)
             entered_by → User, manual_reason, ip_address, user_agent
             UNIQUE(seance_id, user_id)
 ```
@@ -88,7 +90,8 @@ Dates en `timestamptz` partout ; l'heure de signature est celle du **serveur**.
 - Un formateur n'agit que sur **ses** séances, et seulement sur la séance en cours.
 - Un formateur ne peut pas avoir deux séances qui se chevauchent.
 - Toute correction manuelle exige un **motif** et est tracée (qui, quand, avant/après).
-- Après clôture, plus aucune modification sauf par un admin.
+- `status` garde ce qui a été dit à l'appel ; `final_status` est vide tant que la séance est ouverte et n'est rempli qu'à la clôture. Les exports et l'historique utilisent `final_status`.
+- Après clôture, plus aucune modification sauf par un admin (qui corrige alors `final_status`, avec motif).
 - Les droits sont vérifiés **côté serveur** (policies Bouncer), pas seulement en masquant l'interface.
 
 ## Organisation du code

@@ -100,7 +100,7 @@ Parcours nominal.
 ### 2.5 Liste des signatures d'une séance
 
 #### Parcours 5a — Liste complète
-`Élèves présents / absents, statut de signature, horodatage`
+`Élèves avec statut de l'appel, statut de signature, horodatage et, après clôture, statut final`
 
 #### Parcours 5b — Élève n'ayant pas signé
 `Mis en évidence (icône, couleur) pour repérage rapide`
@@ -172,7 +172,7 @@ Parcours nominal.
 `Si l'admin doit corriger la liste avant clôture`
 
 #### Parcours 8d — Élève inscrit mais absent
-`Statut distinct de « présent non signataire »`
+`Statut distinct de « présent non signataire » pendant la séance ; après clôture, les deux ont le statut final Absent, mais le statut de l'appel permet de les distinguer`
 
 ---
 
