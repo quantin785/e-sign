@@ -1,0 +1,36 @@
+FROM node:22-alpine AS base
+WORKDIR /app
+
+FROM base AS deps
+COPY package*.json ./
+RUN npm ci
+
+# ---------- DEV : Adonis avec hot reload ----------
+FROM deps AS dev
+ENV NODE_ENV=development
+ENV HOST=0.0.0.0
+ENV PORT=3333
+COPY . .
+EXPOSE 3333
+CMD ["node", "ace", "serve", "--hmr"]
+
+# ---------- Build de production ----------
+FROM deps AS build
+COPY . .
+RUN node ace build
+
+FROM base AS prod-deps
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# ---------- PROD ----------
+FROM base AS prod
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3333
+COPY --from=build /app/build ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+RUN chown -R node:node /app
+USER node
+EXPOSE 3333
+CMD ["sh", "-c", "node ace.js migration:run --force && node bin/server.js"]
