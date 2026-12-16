@@ -4,8 +4,12 @@
  */
 import type { RouteObject } from 'react-router'
 import { ComingSoonPage } from '../pages/ComingSoonPage'
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
+import { AdminClassroomsPage } from '../pages/admin/AdminClassroomsPage'
 
 export const adminRoutes: RouteObject[] = [
-  // Page provisoire, remplacée par ESIGN-11.
   { path: '/admin', element: <ComingSoonPage title="Planning des séances" /> },
+  { path: '/admin/users', element: <AdminUsersPage /> },
+  { path: '/admin/classes', element: <AdminClassroomsPage /> },
+  { path: '/admin/classes/:id', element: <AdminClassroomsPage /> },
 ]

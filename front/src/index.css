@@ -225,6 +225,102 @@ a {
   color: var(--color-text-muted);
 }
 
+/* ---------- Gestion admin des utilisateurs et classes ---------- */
+.admin-users-page,
+.admin-classrooms-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.admin-users-page__search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.admin-users-page__search label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.admin-users-page__search input {
+  min-height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0 var(--space-3);
+  font: inherit;
+}
+
+.admin-users-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.admin-user-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr 0.8fr 0.7fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.admin-status--active {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.admin-status--inactive {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.admin-classrooms-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--space-3);
+}
+
+.admin-classrooms-list {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.admin-classroom-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-height: 64px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-classrooms-detail {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+@media (max-width: 720px) {
+  .admin-users-page__search,
+  .admin-user-row,
+  .admin-classrooms-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Layouts (en-tête des espaces) ---------- */
 
 .app-header {

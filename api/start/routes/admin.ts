@@ -1,26 +1,31 @@
-/*
-|--------------------------------------------------------------------------
-| Routes : administration (planning, comptes, classes, consultation)
-|--------------------------------------------------------------------------
-|
-| Propriétaire : zone B (plan.md, section 3.1). Fichier déjà importé par start/routes.ts.
-|
-| Modèle à suivre :
-|
-|   router
-|     .group(() => {
-|       // routes /admin/...
-|     })
-|     .prefix('/api')
-|     .use(middleware.auth())
-|
-| - `middleware.auth()` (import { middleware } from '#start/kernel') est obligatoire :
-|   il refuse aussi un compte désactivé pendant sa session.
-| - Droits : `bouncer.authorize(...)` avec l'ability isAdmin.
-| - L'utilisateur vient toujours de `auth.user`, jamais du corps de la requête.
-| - Réponses : `user.toApiJson()`, `emargement.toApiJson()`, jamais un modèle brut
-|   (il contiendrait la signature, l'IP ou le user agent).
-|
-*/
+import router from '@adonisjs/core/services/router'
+import { middleware } from '#start/kernel'
 
-export {}
+const AdminSeanceController = () => import('#controllers/admin_seance_controller')
+const AdminUserController = () => import('#controllers/admin_user_controller')
+const AdminClassroomController = () => import('#controllers/admin_classroom_controller')
+const AdminEnrollmentController = () => import('#controllers/admin_enrollment_controller')
+
+router
+  .group(() => {
+    router.get('/admin/seances', [AdminSeanceController, 'index'])
+    router.post('/admin/seances', [AdminSeanceController, 'store'])
+    router.put('/admin/seances/:id', [AdminSeanceController, 'update'])
+    router.delete('/admin/seances/:id', [AdminSeanceController, 'destroy'])
+
+    router.get('/admin/users', [AdminUserController, 'index'])
+    router.post('/admin/users', [AdminUserController, 'store'])
+    router.put('/admin/users/:id', [AdminUserController, 'update'])
+    router.patch('/admin/users/:id/deactivate', [AdminUserController, 'deactivate'])
+
+    router.get('/admin/classrooms', [AdminClassroomController, 'index'])
+    router.post('/admin/classrooms', [AdminClassroomController, 'store'])
+    router.put('/admin/classrooms/:id', [AdminClassroomController, 'update'])
+    router.patch('/admin/classrooms/:id/archive', [AdminClassroomController, 'archive'])
+
+    router.get('/admin/classrooms/:classroomId/enrollments', [AdminEnrollmentController, 'index'])
+    router.post('/admin/classrooms/:classroomId/enrollments', [AdminEnrollmentController, 'store'])
+    router.patch('/admin/enrollments/:id', [AdminEnrollmentController, 'update'])
+  })
+  .prefix('/api')
+  .use(middleware.auth())
