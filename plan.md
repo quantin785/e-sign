@@ -33,7 +33,7 @@ Le travail est coupé en **deux zones qui ne se touchent pas** : chaque dévelop
 - **Une feature = une tranche verticale** : back (route, service, policy, tests) **et** front (page, appel API) dans le même ticket, testable de bout en bout dès sa fusion. Seul le socle fait exception.
 - **Workflow obligatoire** pour chaque ticket : `/ticket-workflow <prompt du ticket>` (skill [`ticket-workflow`](.agents/skills/ticket-workflow/SKILL.md)) :
   `ticket-planner → test-designer → test-developer → feature-developer → qa-tester → code-reviewer`.
-  Les comptes rendus vont dans `docs/tickets/<ticket>/` : un dossier par ticket, donc aucun conflit.
+  Les comptes rendus vont dans `doc/tickets/<ticket>/` : un dossier par ticket, donc aucun conflit.
 - **Une branche par ticket** depuis `develop`, une PR relue par l'autre développeur, tests verts avant fusion. Avant d'ouvrir la PR : `git pull origin develop` sur sa branche. Comme les zones ne se touchent pas, la fusion ne doit rien donner à résoudre.
 
 ---
@@ -106,8 +106,8 @@ Chacun ne modifie **que** les fichiers de sa zone. Pour corriger quelque chose d
 | `front/` socle : `App.tsx`, `main.tsx`, `vite.config.ts`, `api/client.ts`, `api/types.ts`, `auth/*`, `components/ui/*`, `utils/*`, `index.css` | B (socle) | figés après ESIGN-02 (sauf `vite.config.ts` pour la PWA, ticket de B) |
 | `front/src/routes/seanceLive.tsx`, `front/src/api/seanceLive.ts`, `front/src/api/scan.ts`, `front/src/pages/formateur/seance/*`, `front/src/pages/apprenant/scan/*`, `front/src/hooks/{useRotatingQr,useSeanceLive}.ts`, `front/src/components/seance/*` | **A** | |
 | `front/src/routes/{planning,admin,student}.tsx`, `front/src/api/{planning,admin,student}.ts`, `front/src/pages/formateur/planning/*`, `front/src/pages/admin/*`, `front/src/pages/apprenant/historique/*`, `front/src/components/admin/*` | **B** | |
-| `docker-compose.yml`, `Dockerfile`s, configuration du reverse proxy | B (socle) | |
-| `docs/tickets/<ticket>/` | propriétaire du ticket | |
+| `docker/2img/*` (compose, Dockerfiles, `.env.*`), `api/.dockerignore`, `front/.dockerignore`, `.gitignore` racine | B (socle) | décision D7 |
+| `doc/tickets/<ticket>/` | propriétaire du ticket | |
 | `plan.md` | chacun **sa** section | sections 2 et 7 découpées par développeur |
 | `AGENTS.md`, `doc/` | les deux | modification seulement par une petite PR dédiée, annoncée à l'autre |
 
@@ -189,9 +189,9 @@ Pages front de B : `/formateur` (emploi du temps), `/formateur/seances/:id` (dé
 
 ---
 
-## 5. Décisions à valider avant le socle
+## 5. Décisions
 
-Elles touchent le schéma ou le contrat d'API : il faut les trancher **avant** ESIGN-01 et ESIGN-02. Ce sont des propositions.
+D1 à D6 sont **validées par l'équipe** (16/12/2026). Elles touchent le schéma ou le contrat d'API.
 
 | # | Question | Proposition |
 |---|---|---|
@@ -201,6 +201,9 @@ Elles touchent le schéma ou le contrat d'API : il faut les trancher **avant** E
 | D4 | Clôture automatique (R10 formateur) : quel mécanisme ? | Une commande `node ace seances:auto-close` lancée chaque minute (cron du conteneur), **et** une vérification au moment où la séance est lue dans la zone A. La démo ne dépend pas du cron. |
 | D5 | Format de la signature | Tracé exporté en PNG (data URL) depuis un `<canvas>`, taille limitée (ex. 100 Ko) par le validateur VineJS. |
 | D6 | Fichiers partagés | Découpage décrit en section 3.1. |
+| D7 | Docker | On garde `docker/2img/` : les deux compose pointent vers `../../api` et `../../front`. `api/.dockerignore`, `front/.dockerignore` et le `.gitignore` racine appartiennent à B. |
+| D8 | Version de Node | **Node 24 partout** : `node:24-alpine`, `.nvmrc`, `engines`. À installer en local (nvm). |
+| D9 | `QR_EXTEND_MINUTES` | Ignorée pour l'instant (optionnelle, non utilisée par le socle) : sens à demander au coéquipier qui l'a ajoutée. |
 
 ### Hors périmètre (contradictions ou trop coûteux pour jeudi)
 
@@ -216,6 +219,24 @@ Elles touchent le schéma ou le contrat d'API : il faut les trancher **avant** E
 ---
 
 ## 6. Détail des tickets
+
+### Maquettes par ticket
+
+Les maquettes sont dans [`maquette/`](maquette/). Chaque ticket front s'appuie sur les siennes.
+
+| Maquette | Ticket | Zone |
+|---|---|---|
+| `0. Connexion desktop · formateur et admin`, `1.1 Apprenant · connexion` | ESIGN-02 | socle |
+| `2.1 Formateur · emploi du temps` | ESIGN-04 | B |
+| `2.2 Formateur · faire l'appel` | ESIGN-05 | A |
+| `2.3 Formateur · QR au tableau et signatures` | ESIGN-06, ESIGN-08 | A |
+| `1.2 Apprenant · signer sa présence`, `1.4 Apprenant · erreurs de scan` | ESIGN-07 | A |
+| `2.4 Formateur · corriger une présence` | ESIGN-09 | A |
+| `3.1 Admin · planning des séances`, `3.2 Admin · créer une séance` | ESIGN-11 | B |
+| `3.3 Admin · utilisateurs`, `3.4 Admin · classe et inscriptions` | ESIGN-12 | B |
+| `3.5 Admin · formateurs`, `3.6 Admin · profil formateur`, `3.7 Admin · signatures de la séance` | ESIGN-13 | B |
+| `1.3 Apprenant · confirmation et historique`, `3.8 Admin · fiche apprenant` | ESIGN-14 (et ESIGN-07 pour la confirmation) | B |
+
 
 Pour chaque ticket : la branche, le **prompt à donner à `/ticket-workflow`**, les règles couvertes et la démo de bout en bout qui le valide. Chaque prompt rappelle la zone de fichiers à respecter.
 
@@ -252,6 +273,7 @@ Pour chaque ticket : la branche, le **prompt à donner à `/ticket-workflow`**, 
 - **Prompt** : `/ticket-workflow ESIGN-07 Zone A (voir plan.md, section 3.1). Scan et signature de l'apprenant : page /scan ouverte par l'appareil photo ; si pas connecté, connexion puis retour au scan. POST /api/scan vérifie dans l'ordre : session valide, QR valide et non expiré (courant ou précédent), séance ouverte et appel validé, inscription ACTIVE, apprenant marqué Présent ou Retard, pas encore signé ; puis délivre un ticket de signature en session (D3). Écran de signature sur canvas, POST /api/seances/:id/sign avec heure serveur, IP, user agent, method QR. user_id toujours issu de auth.user. Limiter : 5 scans par minute et par utilisateur. Chaque refus a un message clair et est enregistré pour être signalé au formateur.`
 - **Règles** : parcours principal étape 5 (AGENTS.md) ; R1, R3, R4, R5, R8, R9 apprenant ; parcours apprenant 1 à 8, 10, 14, 15, 17.
 - **Points d'attention** : double clic (une seule signature, contrainte `UNIQUE`), tracé vide refusé, taille de l'image limitée (D5), séance clôturée pendant la signature.
+- **Ticket de signature et téléphone partagé** : le logout (ESIGN-01) régénère l'identifiant de session mais garde les données hors authentification. Le `signTicket` doit donc contenir l'id de l'utilisateur et être vérifié contre `auth.user` à la signature ; sinon le compte suivant connecté sur le même téléphone pourrait l'utiliser.
 - **Démo** : depuis un téléphone (ou un 2ᵉ navigateur), scanner le QR projeté, se connecter, signer ; rescanner affiche « Vous avez déjà signé » avec l'heure ; un apprenant marqué Absent est refusé.
 
 #### ESIGN-08 : Suivi en direct
@@ -321,7 +343,7 @@ Pour chaque ticket : la branche, le **prompt à donner à `/ticket-workflow`**, 
 
 ## 7. Définition de « terminé » pour un ticket
 
-- [ ] les six étapes du workflow sont passées, avec les fichiers de `docs/tickets/<ticket>/` (plan, tests, QA ✅, review ✅) ;
+- [ ] les six étapes du workflow sont passées, avec les fichiers de `doc/tickets/<ticket>/` (plan, tests, QA ✅, review ✅) ;
 - [ ] seuls des fichiers de **sa zone** ont été modifiés (`git diff --stat develop` à vérifier avant la PR) ;
 - [ ] API : `node ace test`, `npm run lint` et `npm run typecheck` passent ;
 - [ ] front : `npm run lint` et `npm run build` passent ;
