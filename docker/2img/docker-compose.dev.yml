@@ -17,7 +17,9 @@ services:
 
   backend:
     build:
-      context: ./backend
+      # Chemins relatifs au dossier de ce fichier (docker/2img/) ; dockerfile relatif au contexte.
+      context: ../../api
+      dockerfile: ../docker/2img/back/dockerfile
       target: dev
     depends_on:
       db:
@@ -33,17 +35,20 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_DATABASE: ${DB_DATABASE}
+      SESSION_DRIVER: ${SESSION_DRIVER:-database}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       QR_ROTATION_SECONDS: ${QR_ROTATION_SECONDS:-30}
       QR_EXTEND_MINUTES: ${QR_EXTEND_MINUTES:-15}
     ports:
       - "3333:3333"
     volumes:
-      - ./backend:/app
+      - ../../api:/app
       - /app/node_modules
 
   frontend:
     build:
-      context: ./frontend
+      context: ../../front
+      dockerfile: ../docker/2img/front/dockerfile
       target: dev
     depends_on:
       - backend
@@ -52,7 +57,7 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./frontend:/app
+      - ../../front:/app
       - /app/node_modules
 
 volumes:

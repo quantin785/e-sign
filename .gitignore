@@ -1,0 +1,14 @@
+# Dépendances et builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Fichiers d'environnement : jamais versionnés (convention 4.2), seuls les modèles *.example le sont
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Système
+.DS_Store
