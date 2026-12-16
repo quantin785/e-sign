@@ -1,0 +1,389 @@
+/*
+ * Thème de l'application, relevé sur les maquettes (dossier maquette/).
+ * Les couleurs et tailles sont des variables : les pages les réutilisent au lieu de les recopier.
+ * Mise en page mobile d'abord (l'apprenant est sur téléphone), cibles tactiles de 44 px minimum.
+ */
+
+:root {
+  --color-primary: #3538cd;
+  --color-primary-hover: #2b2eb0;
+  --color-primary-soft: #eef0ff;
+  --color-text: #1f1f24;
+  --color-text-muted: #5f5f6b;
+  --color-background: #f8f8f9;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+
+  /* États de présence (pastilles des maquettes) */
+  --color-present: #15803d;
+  --color-present-soft: #ecfdf3;
+  --color-late: #c2410c;
+  --color-late-soft: #fff4e5;
+  --color-absent: #b91c1c;
+  --color-absent-soft: #fef2f2;
+  --color-excused: #1d4ed8;
+  --color-excused-soft: #eff6ff;
+
+  --color-error: #b91c1c;
+  --color-error-soft: #fef2f2;
+  --color-info: #1e40af;
+  --color-info-soft: #f0f6ff;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+
+  --touch-target: 44px;
+  --radius: 10px;
+  --radius-large: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Composants de base ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.button--full {
+  width: 100%;
+  min-height: 52px;
+}
+
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.text-field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.text-field__input {
+  min-height: 52px;
+  width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  color: inherit;
+}
+
+.text-field__input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.text-field__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-error);
+}
+
+.alert {
+  padding: var(--space-3);
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+
+.alert--error {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border-color: #fecaca;
+}
+
+.alert--info {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+  border-color: #cfe0ff;
+}
+
+.alert--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: #bbf7d0;
+}
+
+.loading {
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.brand::before {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.6em;
+  vertical-align: -0.1em;
+  border: 3px solid var(--color-primary);
+}
+
+.brand--inverted::before {
+  border-color: #ffffff;
+}
+
+/* ---------- Pages génériques ---------- */
+
+.centered-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.page__title {
+  font-size: 1.75rem;
+}
+
+.page__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Layouts (en-tête des espaces) ---------- */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.app-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.app-header__link.active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.user-badge__text {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  line-height: 1.25;
+}
+
+.user-badge__name {
+  font-weight: 600;
+}
+
+.user-badge__role {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.user-badge__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+/* ---------- Page de connexion ---------- */
+
+.login {
+  display: flex;
+  min-height: 100vh;
+}
+
+.login__presentation {
+  display: none;
+}
+
+.login__panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) var(--space-3);
+}
+
+.login__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 440px;
+}
+
+.login__title {
+  font-size: 2rem;
+}
+
+.login__subtitle,
+.login__help {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.login__help {
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Grand écran : panneau bleu à gauche et formulaire dans une carte (maquette « Connexion desktop »). */
+@media (min-width: 900px) {
+  .login__presentation {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 48%;
+    padding: var(--space-5) 64px;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 1.125rem;
+  }
+
+  .login__headline {
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .login__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-left: 1.2em;
+  }
+
+  .login__brand-mobile {
+    display: none;
+  }
+
+  .login__card {
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+  }
+
+  .app-header {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .app-main {
+    padding: var(--space-5);
+  }
+}
