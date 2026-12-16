@@ -34,7 +34,7 @@ Pour signer, l'apprenant doit avoir une inscription **active** (`Enrollment.stat
 
 ## R6. Il consulte uniquement son propre historique
 
-L'apprenant voit l'historique de **ses** présences (séances, statut, heure de signature). Il ne voit jamais les données des autres apprenants.
+L'apprenant voit l'historique de **ses** présences (séances, statut final après clôture, heure de signature). Il ne voit jamais les données des autres apprenants.
 
 ## R7. Un compte désactivé ne peut rien faire
 
