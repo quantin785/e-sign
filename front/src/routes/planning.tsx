@@ -1,12 +1,9 @@
-/**
- * Routes de l'emploi du temps formateur (zone B), sous le layout formateur
- * (accès : formateur et admin). Les chemins sont absolus.
- * URLs du contrat : `/formateur`, `/formateur/seances/:id`.
- */
+/** Routes de l'emploi du temps formateur (Zone B). */
 import type { RouteObject } from 'react-router'
-import { ComingSoonPage } from '../pages/ComingSoonPage'
+import { PlanningPage } from '../pages/formateur/planning/PlanningPage'
+import { SeanceDetailPage } from '../pages/formateur/planning/SeanceDetailPage'
 
 export const planningRoutes: RouteObject[] = [
-  // Page provisoire, remplacée par ESIGN-04.
-  { path: '/formateur', element: <ComingSoonPage title="Mon emploi du temps" /> },
+  { path: '/formateur', element: <PlanningPage /> },
+  { path: '/formateur/seances/:id', element: <SeanceDetailPage /> },
 ]
