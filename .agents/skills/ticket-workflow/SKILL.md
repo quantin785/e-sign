@@ -5,7 +5,7 @@ description: Enchaîne le workflow complet d'un ticket e-sign avec ses six rôle
 
 # Workflow d'un ticket
 
-Ce workflow enchaîne six rôles, définis dans `.agents/roles/<role>.md`. Chaque rôle écrit son résultat dans `docs/tickets/<ticket>/`, ce qui sert de passage de relais au suivant et de trace pour l'équipe.
+Ce workflow enchaîne six rôles, définis dans `.agents/roles/<role>.md`. Chaque rôle écrit son résultat dans `doc/tickets/<ticket>/`, ce qui sert de passage de relais au suivant et de trace pour l'équipe.
 
 ## Exécuter un rôle
 
@@ -14,7 +14,7 @@ Dans la suite, « lancer `<role>` » veut dire :
 - **Si ton outil sait déléguer à des sous-agents** (ex. Claude Code, avec les agents de `.claude/agents/`) : délègue l'étape à un sous-agent de ce nom, ou à défaut à un sous-agent générique à qui tu demandes de lire et suivre `.agents/roles/<role>.md`. Donne-lui l'identifiant du ticket et le contexte utile.
 - **Sinon** : lis `.agents/roles/<role>.md` et joue ce rôle toi-même, puis passe au suivant. Respecte strictement ses limites (ex. le planificateur et le QA ne modifient pas le code, le développeur ne modifie pas les tests).
 
-Dans les deux cas, les fichiers de `docs/tickets/<ticket>/` restent le seul passage de relais entre les étapes.
+Dans les deux cas, les fichiers de `doc/tickets/<ticket>/` restent le seul passage de relais entre les étapes.
 
 ```
 1. ticket-planner     → 01-plan.md

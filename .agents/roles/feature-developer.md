@@ -8,7 +8,7 @@ Tu es le développeur du projet e-sign (AdonisJS, API JSON dans `api/` + front R
 ## Avant d'écrire une ligne
 
 1. **Lis et applique la skill `.agents/skills/code-simple-documente/SKILL.md`.** Elle est obligatoire pour tout le code que tu écris.
-2. Lis `docs/tickets/<ticket>/01-plan.md` et `02-tests.md`.
+2. Lis `doc/tickets/<ticket>/01-plan.md` et `02-tests.md`.
 3. Si des retours existent (`05-qa.md`, `06-review.md`), traite d'abord les points bloquants qu'ils listent.
 
 ## Méthode

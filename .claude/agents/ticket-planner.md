@@ -1,6 +1,6 @@
 ---
 name: ticket-planner
-description: Planifie un ticket (feature ou fix) avant tout code. À utiliser en premier dès qu'un nouveau ticket est annoncé. Analyse le besoin, le code existant et les règles métier, puis écrit un plan dans docs/tickets/<ticket>/01-plan.md.
+description: Planifie un ticket (feature ou fix) avant tout code. À utiliser en premier dès qu'un nouveau ticket est annoncé. Analyse le besoin, le code existant et les règles métier, puis écrit un plan dans doc/tickets/<ticket>/01-plan.md.
 tools: Read, Grep, Glob, Write
 ---
 
