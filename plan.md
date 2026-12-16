@@ -3,7 +3,9 @@
 Plan de travail de l'équipe (2 développeurs) jusqu'à la deadline du **jeudi 17 décembre 2026**.
 Ce fichier sert au **suivi** : chacun met à jour **uniquement sa propre section** (tableau et journal), pour ne jamais créer de conflit sur ce fichier.
 
-Sources : [`AGENTS.md`](AGENTS.md), règles métier ([admin](doc/admin/regle/regles-metier.md), [formateur](doc/formateur/regle/regles-metier.md), [apprenant](doc/etudiant/regle/regles-metier.md)), parcours ([admin](doc/admin/parcours-utilisateur/parcours.md), [formateur](doc/formateur/parcours-utilisateur/parcours.md), [apprenant](doc/etudiant/parcours-utilisateur/parcours.md)).
+Sources : [`AGENTS.md`](AGENTS.md), [`convention-ia-1.md`](doc/convention/convention-ia-1.md), règles métier ([admin](doc/admin/regle/regles-metier.md), [formateur](doc/formateur/regle/regles-metier.md), [apprenant](doc/etudiant/regle/regles-metier.md)), parcours ([admin](doc/admin/parcours-utilisateur/parcours.md), [formateur](doc/formateur/parcours-utilisateur/parcours.md), [apprenant](doc/etudiant/parcours-utilisateur/parcours.md)).
+
+> **IMPÉRATIF : passer impérativement par [`doc/convention/convention-ia-1.md`](doc/convention/convention-ia-1.md) avant toute action sur ce plan ou sur le projet.** Ces règles s'appliquent à tous les tickets, modifications, tests, revues et comptes rendus.
 
 ---
 
