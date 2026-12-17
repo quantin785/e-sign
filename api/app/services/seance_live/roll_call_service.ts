@@ -143,7 +143,7 @@ function compareByName(first: RollCallStudent, second: RollCallStudent) {
  * Relit la séance en verrouillant sa ligne jusqu'à la fin de la transaction :
  * deux requêtes simultanées passent l'une après l'autre.
  */
-function lockSeance(seanceId: number, trx: TransactionClientContract) {
+export function lockSeance(seanceId: number, trx: TransactionClientContract) {
   return Seance.query({ client: trx }).where('id', seanceId).forUpdate().firstOrFail()
 }
 

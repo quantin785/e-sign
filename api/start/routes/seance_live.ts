@@ -16,12 +16,15 @@ import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 
 const RollCallController = () => import('#controllers/seance_live/roll_call_controller')
+const QrController = () => import('#controllers/seance_live/qr_controller')
 
 router
   .group(() => {
     router.get('/seances/:id/roll-call', [RollCallController, 'show'])
     router.put('/seances/:id/roll-call', [RollCallController, 'update'])
     router.post('/seances/:id/roll-call/validate', [RollCallController, 'validate'])
+    router.post('/seances/:id/qr', [QrController, 'store'])
+    router.get('/seances/:id/qr/current', [QrController, 'current'])
   })
   .prefix('/api')
   .where('id', router.matchers.number())

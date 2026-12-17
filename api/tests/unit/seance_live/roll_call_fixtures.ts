@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon'
+import { DateTime, Settings } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import Seance from '#models/seance'
 import type Classroom from '#models/classroom'
@@ -185,4 +185,46 @@ export async function truncateAllTables() {
   await db.rawQuery(
     'TRUNCATE TABLE emargement_corrections, emargements, qr_codes, seances, enrollments, classrooms, users RESTART IDENTITY CASCADE'
   )
+}
+
+/** Durée d'une fenêtre du QR tournant dans l'environnement de test (QR_ROTATION_SECONDS = 30). */
+export const QR_WINDOW_MS = 30_000
+
+/** Début de la fenêtre du QR en cours : un multiple de la durée d'une fenêtre (« T0 » de l'énoncé). */
+export function alignedWindowStart() {
+  return Math.floor(Date.now() / QR_WINDOW_MS) * QR_WINDOW_MS
+}
+
+/**
+ * Fige l'heure de Luxon (lue aussi par le serveur de test, qui tourne dans le même processus).
+ * Renvoie la fonction qui remet l'horloge normale, à appeler dans le `teardown` du test.
+ */
+export function freezeNowAt(milliseconds: number) {
+  Settings.now = () => milliseconds
+  return () => {
+    Settings.now = () => Date.now()
+  }
+}
+
+/** Nombre de lignes `qr_codes` (d'une séance, ou de toutes si aucun id n'est donné). */
+export async function countQrCodes(seanceId?: number) {
+  const query = db.from('qr_codes')
+  if (seanceId !== undefined) query.where('seance_id', seanceId)
+  const rows = await query.count('* as total')
+  return Number(rows[0].total)
+}
+
+/** Ligne `qr_codes` d'une séance telle qu'elle est en base (`null` s'il n'y en a pas). */
+export async function readQr(seanceId: number) {
+  return db.from('qr_codes').where('seance_id', seanceId).first()
+}
+
+/** Lance l'action et renvoie l'erreur levée, ou `null` si l'action a réussi. */
+export async function captureError(action: () => Promise<unknown>): Promise<any> {
+  try {
+    await action()
+  } catch (error) {
+    return error
+  }
+  return null
 }
