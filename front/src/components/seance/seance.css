@@ -1,64 +1,209 @@
-/* Styles de la zone A (séance en direct) : appel et confirmation. */
+/* Styles de la zone A (séance en direct) : appel, confirmation et QR tournant. */
+
+/* Fonds des statuts choisis : la couleur du statut diluée dans le fond des cartes */
+:root {
+  --status-present-bg: color-mix(in srgb, var(--color-present) 15%, var(--color-surface));
+  --status-late-bg: color-mix(in srgb, var(--color-late) 15%, var(--color-surface));
+  --status-absent-bg: color-mix(in srgb, var(--color-absent) 15%, var(--color-surface));
+  --status-excused-bg: color-mix(in srgb, var(--color-excused) 15%, var(--color-surface));
+}
 
 .roll-call__links {
+  margin-bottom: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.roll-call__links a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.roll-call__links a:hover {
+  text-decoration: underline;
+}
+
+.roll-call__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.roll-call__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.roll-call__step {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .roll-call__toolbar {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
-  margin: var(--space-4) 0;
+  margin: var(--space-3) 0;
 }
 
-.roll-call__list {
-  list-style: none;
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.roll-call__without-status {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
-.roll-call__row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+.roll-call__help {
+  margin: var(--space-3) 0 var(--space-4);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Tableau des apprenants : sur mobile, chaque ligne devient un bloc empilé */
+
+.roll-call__table {
+  width: 100%;
+  border-collapse: collapse;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
+  overflow: hidden;
+}
+
+.roll-call__table th {
+  padding: var(--space-3);
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.roll-call__table td {
+  padding: var(--space-2) var(--space-3);
+}
+
+.roll-call__table tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.roll-call__student {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .roll-call__name {
   font-weight: 600;
 }
 
-/* Compteurs */
+@media (max-width: 719px) {
+  .roll-call__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .roll-call__table,
+  .roll-call__table tbody,
+  .roll-call__table tr,
+  .roll-call__table td {
+    display: block;
+  }
+
+  .roll-call__table td:empty {
+    display: none;
+  }
+
+  .roll-call__table tbody tr {
+    padding: var(--space-2) 0;
+  }
+}
+
+@media (min-width: 720px) {
+  .roll-call__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+/* Avatars : initiales sur fond doux, couleur choisie par l'id de l'apprenant */
+
+.student-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.student-avatar--0 {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.student-avatar--1 {
+  background: var(--color-present-soft);
+  color: var(--color-present);
+}
+
+.student-avatar--2 {
+  background: var(--color-late-soft);
+  color: var(--color-late);
+}
+
+.student-avatar--3 {
+  background: var(--color-absent-soft);
+  color: var(--color-absent);
+}
+
+.student-avatar--4 {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.student-avatar--5 {
+  background: var(--color-excused-soft);
+  color: var(--color-excused);
+}
+
+/* Compteurs : une seule ligne de cartes, grand chiffre au-dessus du libellé */
 
 .roll-call-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3);
 }
 
 .roll-call-summary__card {
   display: flex;
   flex-direction: column;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
 }
 
 .roll-call-summary__label {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 
 .roll-call-summary__value {
-  font-size: 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 .roll-call-summary__card--present .roll-call-summary__value {
@@ -77,23 +222,32 @@
   color: var(--color-excused);
 }
 
-/* Boutons de statut : 4 boutons segmentés, 44 px minimum */
+/* Boutons de statut : bloc segmenté (boutons collés), 44 px minimum */
 
 .status-picker {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .status-picker__button {
+  flex: 1;
+  min-width: 4rem;
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 0;
+  border-left: 1px solid var(--color-border);
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
+}
+
+.status-picker__button:first-child {
+  border-left: 0;
 }
 
 .status-picker__button:disabled {
@@ -102,29 +256,25 @@
 }
 
 .status-picker__button--present[aria-pressed='true'] {
-  background: var(--color-present-soft);
-  border-color: var(--color-present);
+  background: var(--status-present-bg);
   color: var(--color-present);
   font-weight: 600;
 }
 
 .status-picker__button--late[aria-pressed='true'] {
-  background: var(--color-late-soft);
-  border-color: var(--color-late);
+  background: var(--status-late-bg);
   color: var(--color-late);
   font-weight: 600;
 }
 
 .status-picker__button--absent[aria-pressed='true'] {
-  background: var(--color-absent-soft);
-  border-color: var(--color-absent);
+  background: var(--status-absent-bg);
   color: var(--color-absent);
   font-weight: 600;
 }
 
 .status-picker__button--excused[aria-pressed='true'] {
-  background: var(--color-excused-soft);
-  border-color: var(--color-excused);
+  background: var(--status-excused-bg);
   color: var(--color-excused);
   font-weight: 600;
 }
@@ -157,14 +307,60 @@
   flex-wrap: wrap;
 }
 
-@media (min-width: 720px) {
-  .roll-call__row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+/* Lien vers le QR, sous l'appel validé */
 
-  .status-picker {
-    min-width: 24rem;
-  }
+.roll-call__qr-link {
+  margin: var(--space-3) 0;
+}
+
+/* Page du QR (projecteur) : grand QR centré sur fond uni, pour rester lisible à quelques mètres */
+
+.qr-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.qr-page__links {
+  align-self: flex-start;
+}
+
+.qr-page__image {
+  /* Laisse la place au titre et au compte à rebours sans défilement sur le projecteur. */
+  height: 55vh;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.qr-countdown {
+  width: min(480px, 100%);
+}
+
+.qr-countdown__label {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.qr-countdown__bar {
+  height: 8px;
+  margin: var(--space-2) 0;
+  background: var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.qr-countdown__fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 1s linear;
+}
+
+.qr-countdown__validity {
+  color: var(--color-text-muted);
 }
