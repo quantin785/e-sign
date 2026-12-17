@@ -4,7 +4,6 @@ import { ApiError } from '../../../api/client'
 import { getSeance, type PlanningEnrollment } from '../../../api/planning'
 import type { Seance } from '../../../api/types'
 import { Alert } from '../../../components/ui/Alert'
-import { Button } from '../../../components/ui/Button'
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator'
 import { formatDateTime, formatTimeRange } from '../../../utils/dates'
 

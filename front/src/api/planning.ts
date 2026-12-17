@@ -1,5 +1,5 @@
 import { apiGet } from './client'
-import type { AttendanceStatus, Emargement, Seance } from './types'
+import type { Emargement, Seance } from './types'
 
 export type PlanningEnrollmentStatus = 'ACTIVE' | 'LEFT' | 'DONE'
 
@@ -10,7 +10,8 @@ export type PlanningEnrollment = {
   emargement: Emargement | null
 }
 
-export type PlanningSeancesResponse = { seances: Seance[] }
+export type PlanningSeance = Seance & { canAct: boolean }
+export type PlanningSeancesResponse = { seances: PlanningSeance[] }
 export type PlanningSeanceDetailResponse = { seance: Seance; enrollments: PlanningEnrollment[]; canAct: boolean }
 
 export type PlanningRange = { from?: string; to?: string }
