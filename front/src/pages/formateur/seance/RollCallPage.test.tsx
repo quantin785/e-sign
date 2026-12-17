@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AttendanceStatus, Seance } from '../../../api/types'
 import type { RollCall, RollCallStudent } from '../../../api/seanceLive'
 import {
@@ -16,7 +16,13 @@ import {
   trainerUser,
   type Reply,
 } from '../../../test/fixtures'
-import { renderApp } from '../../../test/renderApp'
+import { currentPath, renderApp, type AppRouter } from '../../../test/renderApp'
+
+// Après la validation, la page de suivi s'ouvre : elle ne doit pas ouvrir de vrai flux réseau.
+vi.mock('@adonisjs/transmit-client', async () => {
+  const { FakeTransmit } = await import('../../../hooks/fakeTransmit')
+  return { Transmit: FakeTransmit }
+})
 
 const PAGE_URL = '/formateur/seances/1/appel'
 const ROLL_CALL_ROUTE = '/api/seances/1/roll-call'
@@ -87,9 +93,12 @@ function mockApi(rollCall: RollCall, routes: Record<string, Reply | Reply[]> = {
   })
 }
 
+/** Router de la dernière page ouverte, pour lire le chemin courant après une redirection. */
+let router: AppRouter
+
 async function openPage(rollCall: RollCall, routes: Record<string, Reply | Reply[]> = {}) {
   const fetchMock = mockApi(rollCall, routes)
-  renderApp(PAGE_URL)
+  router = renderApp(PAGE_URL)
   await screen.findByRole('heading', { name: `Appel · ${rollCall.seance.title}` })
   return fetchMock
 }
@@ -128,12 +137,9 @@ function writeRequests(fetchMock: ReturnType<typeof mockFetch>) {
   return getRequests(fetchMock).filter((request) => request.method !== 'GET' && !request.url.endsWith('/qr'))
 }
 
-/** Après la validation, le formateur arrive sur la page du QR (étape 2). */
-async function expectQrPage() {
-  expect(await screen.findByRole('link', { name: /Retour à l.appel/ })).toHaveAttribute(
-    'href',
-    '/formateur/seances/1/appel',
-  )
+/** Après la validation, le formateur arrive sur la page de suivi : QR et signatures en direct (étape 2). */
+async function expectSuiviPage() {
+  await waitFor(() => expect(currentPath(router)).toBe('/formateur/seances/1/suivi'))
 }
 
 describe('RollCallPage : affichage', () => {
@@ -262,7 +268,7 @@ describe('RollCallPage : confirmation et envoi', () => {
 
     clickButton('Confirmer')
 
-    await expectQrPage()
+    await expectSuiviPage()
     const writes = writeRequests(fetchMock)
     expect(writes.map((request) => `${request.method} ${request.url}`)).toEqual([
       `PUT ${ROLL_CALL_ROUTE}`,
@@ -311,11 +317,11 @@ describe('RollCallPage : confirmation et envoi', () => {
     expect(getRequestsTo(fetchMock, PUT_ROLL_CALL)).toHaveLength(1)
 
     await pendingPut.resolveWith(json(200, makeRollCall(students)))
-    await expectQrPage()
+    await expectSuiviPage()
     expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(1)
   })
 
-  it('T97 — succès : l’appel est validé puis la page du QR s’ouvre', async () => {
+  it('T97 — succès : l’appel est validé puis la page de suivi s’ouvre', async () => {
     const students = threeStudents()
     const fetchMock = await openPage(makeRollCall(students))
     chooseStatus('Présent', 0)
@@ -325,7 +331,7 @@ describe('RollCallPage : confirmation et envoi', () => {
     clickButton(VALIDATE_BUTTON)
     clickButton('Confirmer')
 
-    await expectQrPage()
+    await expectSuiviPage()
     expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(1)
     expect(screen.queryByRole('button', { name: VALIDATE_BUTTON })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tous présents' })).not.toBeInTheDocument()
@@ -380,7 +386,7 @@ describe('RollCallPage : confirmation et envoi', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(MISSING_STATUS_MESSAGE)
     confirmRollCall()
 
-    await expectQrPage()
+    await expectSuiviPage()
     expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(2)
   })
 })
@@ -482,22 +488,22 @@ describe('RollCallPage : lecture seule, erreurs de chargement et droits', () => 
 describe('RollCallPage : lien « Afficher le QR »', () => {
   const QR_LINK_NAME = /Afficher le QR/
 
-  it('T55 — appel déjà validé au chargement (séance OPEN) : lien vers la page du QR', async () => {
+  it('T57 (ex-T55) — appel déjà validé au chargement (séance OPEN) : lien vers la page de suivi', async () => {
     await openPage(validatedRollCall(threeStudents()))
 
     const link = screen.getByRole('link', { name: QR_LINK_NAME })
 
-    expect(link).toHaveAttribute('href', '/formateur/seances/1/qr')
+    expect(link).toHaveAttribute('href', '/formateur/seances/1/suivi')
   })
 
-  it('T56 — juste après la confirmation, on arrive sur la page du QR sans recharger', async () => {
+  it('T56 — juste après la confirmation, on arrive sur la page de suivi sans recharger', async () => {
     await openPage(makeRollCall(withStatuses(threeStudents(), ['PRESENT', 'PRESENT', 'PRESENT'])))
     const linkBeforeValidation = screen.queryByRole('link', { name: QR_LINK_NAME })
 
     clickButton(VALIDATE_BUTTON)
     clickButton('Confirmer')
 
-    await expectQrPage()
+    await expectSuiviPage()
     expect(linkBeforeValidation).not.toBeInTheDocument()
   })
 

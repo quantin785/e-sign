@@ -25,6 +25,7 @@ import {
   reportScanRefusal,
   type ScanRefusalReason,
 } from '#services/scan/scan_refusal_reporter'
+import { publishSignature } from '#services/seance_live/seance_live_channel'
 import { createSignTicket, isSignTicketValidFor, type SignTicket } from '#services/scan/sign_ticket'
 
 /** Longueur de la colonne `emargements.user_agent`. */
@@ -65,7 +66,7 @@ export default class ScanService {
     try {
       await assertCanSign(seance, student.id, now)
     } catch (error) {
-      reportIfNeeded(seance, student, error)
+      reportIfNeeded(seance, student, error, now)
       throw error
     }
     return { ticket: createSignTicket(student.id, seance.id, now), seance }
@@ -113,6 +114,9 @@ export default class ScanService {
       .where('id', emargementId)
       .preload('student')
       .firstOrFail()
+
+    // Après le commit : un abonné ne doit jamais voir une signature qui serait annulée.
+    publishSignature(emargement)
     return { seance: await findSeanceWithRelations(seanceId), emargement }
   }
 }
@@ -157,9 +161,9 @@ function findEmargement(seanceId: number, studentId: number, trx?: TransactionCl
  * Signale au formateur les refus 3 à 5 : l'apprenant avait un QR valide, il était donc dans la salle.
  * « Déjà signé » (6) n'est pas signalé : ce n'est pas une anomalie.
  */
-function reportIfNeeded(seance: Seance, student: User, error: unknown) {
+function reportIfNeeded(seance: Seance, student: User, error: unknown, now: DateTime) {
   const reason = refusalReasonOf(error)
-  if (reason) reportScanRefusal(seance.id, student, reason)
+  if (reason) reportScanRefusal(seance.id, student, reason, now)
 }
 
 function refusalReasonOf(error: unknown): ScanRefusalReason | null {

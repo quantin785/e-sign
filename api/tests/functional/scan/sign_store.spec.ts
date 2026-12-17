@@ -6,6 +6,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import type User from '#models/user'
 import { SIGNATURE_MAX_LENGTH } from '#validators/scan/scan_validator'
 import { freezeNowAt } from '../../unit/seance_live/roll_call_fixtures.js'
+import { isoToMillis, listenToBroadcasts } from '../../unit/seance_live/live_fixtures.js'
 import {
   MINUTE,
   NOT_ENROLLED,
@@ -291,5 +292,44 @@ test.group('POST /api/seances/:id/sign', (group) => {
     blocked.assertStatus(429)
     assert.isTrue(Number.isInteger(Number(blocked.header('retry-after'))))
     otherStudent.assertStatus(403)
+  })
+})
+
+test.group('POST /api/seances/:id/sign : diffusion', (group) => {
+  let listener: ReturnType<typeof listenToBroadcasts>
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.setup(() => limiter.clear())
+  group.each.setup(() => {
+    listener = listenToBroadcasts()
+    return () => listener.restore()
+  })
+  group.each.teardown(() => freezeNowAt(Date.now())())
+
+  test('T27 — POST /api/seances/:id/sign publie un SIGNED sans changer la réponse', async ({
+    client,
+    assert,
+  }) => {
+    const scenario = await createScanScenario()
+    const { t0, seance, studentA } = scenario
+    const ticket = await scanAs(client, scenario, studentA, freezeAt(t0, 5 * SECOND))
+    const signedAt = freezeAt(t0, 20 * SECOND)
+
+    const response = await postSign(client, seance.id, { signature: SIGNATURE }, studentA, ticket)
+
+    response.assertStatus(200)
+    assert.deepEqual(Object.keys(response.body()).sort(), ['emargement', 'seance'])
+    const published = await listener.published()
+    assert.lengthOf(published, 1)
+    assert.equal(published[0].channel, `seances/${seance.id}`)
+    const payload = published[0].payload
+    assert.deepEqual(Object.keys(payload).sort(), ['method', 'signedAt', 'studentId', 'type'])
+    assert.equal(payload.type, 'SIGNED')
+    assert.equal(payload.studentId, studentA.id)
+    assert.equal(payload.method, 'QR')
+    assert.equal(isoToMillis(payload.signedAt), signedAt.toMillis())
+    const text = JSON.stringify(payload)
+    assert.notInclude(text, SIGNATURE)
+    assert.notInclude(text, 'Mozilla')
+    assert.notInclude(text, '127.0.0.1')
   })
 })

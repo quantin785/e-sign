@@ -30,6 +30,16 @@ export function getRollCall(client: ApiClient, seanceId: number | string, user?:
   return user ? request.loginAs(user) : request
 }
 
+export function liveUrl(seanceId: number | string) {
+  return `/api/seances/${seanceId}/live`
+}
+
+/** GET du suivi en direct (ESIGN-08) ; sans `user`, la requête est anonyme. */
+export function getLive(client: ApiClient, seanceId: number | string, user?: User) {
+  const request = client.get(liveUrl(seanceId))
+  return user ? request.loginAs(user) : request
+}
+
 /** PUT des statuts avec un jeton CSRF valide ; sans `user`, la requête est anonyme. */
 export function putRollCall(
   client: ApiClient,

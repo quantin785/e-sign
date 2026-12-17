@@ -131,8 +131,11 @@ export function activeEnrollments(seance: Seance, trx?: TransactionClientContrac
     .where('status', 'ACTIVE')
 }
 
-/** Tri par nom puis prénom, en tenant compte des accents. */
-function compareByName(first: RollCallStudent, second: RollCallStudent) {
+/** Tri par nom puis prénom, en tenant compte des accents (aussi utilisé par le suivi en direct). */
+export function compareByName(
+  first: { firstName: string; lastName: string },
+  second: { firstName: string; lastName: string }
+) {
   return (
     first.lastName.localeCompare(second.lastName, 'fr') ||
     first.firstName.localeCompare(second.firstName, 'fr')

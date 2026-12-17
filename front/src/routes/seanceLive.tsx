@@ -4,6 +4,7 @@
  */
 import type { RouteObject } from 'react-router'
 import { QrPage } from '../pages/formateur/seance/QrPage'
+import { SeanceLivePage } from '../pages/formateur/seance/SeanceLivePage'
 import { RollCallPage } from '../pages/formateur/seance/RollCallPage'
 import { ScanPage } from '../pages/apprenant/scan/ScanPage'
 
@@ -13,6 +14,7 @@ import { ScanPage } from '../pages/apprenant/scan/ScanPage'
  */
 export const seanceLiveTrainerRoutes: RouteObject[] = [
   { path: '/formateur/seances/:id/appel', element: <RollCallPage /> },
+  { path: '/formateur/seances/:id/suivi', element: <SeanceLivePage /> },
 ]
 
 /**
