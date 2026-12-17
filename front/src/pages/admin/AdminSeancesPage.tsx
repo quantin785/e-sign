@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
-import { formatDate, formatTimeRange } from '../../utils/dates'
+import { formatNumericDate, formatTimeRange } from '../../utils/dates'
 
 type SeanceFilterValues = {
   date: string
@@ -155,7 +155,7 @@ export function AdminSeancesPage() {
           </div>
           {seances.map((seance) => (
             <Link className="admin-seances-table__row" role="row" key={seance.id} to={`/admin/seances/${seance.id}/edit`}>
-              <span role="cell">{formatDate(seance.startsAt)}</span>
+              <span role="cell">{formatNumericDate(seance.startsAt)}</span>
               <span role="cell">{formatTimeRange(seance.startsAt, seance.endsAt)}</span>
               <strong role="cell">{seance.title}</strong>
               <span role="cell">{seance.classroom.name}</span>

@@ -55,23 +55,25 @@ describe('App — routage', () => {
 
 describe('App — layouts', () => {
   it.each([
-    ['ADMIN', adminUser, '/admin', /administrat/i],
-    ['FORMATEUR', trainerUser, '/formateur', /format(eur|rice)/i],
-    ['APPRENANT', studentUser, '/apprenant', /apprenant/i],
-  ] as [string, User, string, RegExp][])(
-    "F21 — l'espace %s a son layout et son accueil provisoire",
-    async (_role, user, homePath, roleLabel) => {
+    // Les accueils provisoires admin et formateur ont été remplacés par les vraies pages
+    // (ESIGN-11 : planning des séances, ESIGN-04 : emploi du temps).
+    ['ADMIN', adminUser, '/admin', /administrat/i, 'Planning des séances'],
+    ['FORMATEUR', trainerUser, '/formateur', /format(eur|rice)/i, 'Mon emploi du temps'],
+    ['APPRENANT', studentUser, '/apprenant', /apprenant/i, 'Mon espace'],
+  ] as [string, User, string, RegExp, string][])(
+    "F21 — l'espace %s a son layout et son accueil",
+    async (_role, user, homePath, roleLabel, homeTitle) => {
       mockFetch({ 'GET /api/me': json(200, { user }) })
 
       renderApp(homePath)
 
-      expect(await screen.findByText(/bientôt disponible/i)).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1, name: homeTitle })).toBeInTheDocument()
       expect(screen.getAllByText(APP_NAME).length).toBeGreaterThan(0)
       expect(screen.getAllByText(new RegExp(user.firstName)).length).toBeGreaterThan(0)
       expect(screen.getAllByText(new RegExp(user.lastName)).length).toBeGreaterThan(0)
       expect(screen.getAllByText(roleLabel).length).toBeGreaterThan(0)
       expect(screen.getByRole('button', { name: 'Déconnexion' })).toBeInTheDocument()
-      expect(within(screen.getByRole('navigation')).getAllByRole('link').length).toBeGreaterThan(0)
+      expect(within(screen.getByRole('navigation', { name: 'Navigation principale' })).getAllByRole('link').length).toBeGreaterThan(0)
     },
   )
 
