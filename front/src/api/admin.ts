@@ -19,6 +19,20 @@ export type AdminSeanceInput = {
 
 export type AdminSeancesResponse = { seances: Seance[] }
 export type AdminSeanceResponse = { seance: Seance }
+export type AdminSeanceOptions = {
+  classrooms: { id: number; name: string }[]
+  trainers: { id: number; firstName: string; lastName: string }[]
+}
+
+/** Charge les classes et formateurs actifs proposés aux admins. */
+export function getAdminSeanceOptions() {
+  return apiGet<AdminSeanceOptions>('/admin/seance-options')
+}
+
+/** Charge une séance précise pour préremplir son formulaire d'édition. */
+export function getAdminSeance(seanceId: number) {
+  return apiGet<AdminSeanceResponse>(`/admin/seances/${seanceId}`)
+}
 
 /** Charge la liste admin des séances avec les filtres contractuels. */
 export function listAdminSeances(filters: AdminSeanceFilters = {}) {
