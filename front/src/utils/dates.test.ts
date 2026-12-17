@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatTime, formatTimeRange, toParisDateTimeLocal } from './dates'
+import {
+  formatDate,
+  formatDateTime,
+  formatNumericDate,
+  formatTime,
+  formatTimeRange,
+  getParisWeek,
+  toParisDateTimeLocal,
+} from './dates'
 
 // La machine de test est réglée sur New York (src/test/setup.ts) : les résultats
 // attendus sont ceux de Paris, ce qui prouve que le fuseau de la machine est ignoré.
 describe('utils/dates', () => {
-  it("T20 — heure d'hiver : 08:30 UTC s'affiche le 17/12/26 à 09:30", () => {
+  it("T20 — heure d'hiver : 08:30 UTC s'affiche jeudi 17 décembre 2026 à 09:30", () => {
     const instant = '2026-12-17T08:30:00Z'
 
     const date = formatDate(instant)
     const time = formatTime(instant)
 
-    expect(date).toBe('17/12/26')
+    expect(date).toBe('jeudi 17 décembre 2026')
     expect(time).toBe('09:30')
   })
 
@@ -26,7 +34,7 @@ describe('utils/dates', () => {
     const date = formatDate(instant)
     const time = formatTime(instant)
 
-    expect(date).toBe('17/12/26')
+    expect(date).toBe('jeudi 17 décembre 2026')
     expect(time).toBe('00:30')
   })
 
@@ -41,7 +49,7 @@ describe('utils/dates', () => {
   it('T24 — formatDateTime contient la date et l’heure de Paris', () => {
     const dateTime = formatDateTime('2026-12-17T08:30:00Z')
 
-    expect(dateTime).toContain('17/12/26')
+    expect(dateTime).toContain('jeudi 17 décembre 2026')
     expect(dateTime).toContain('09:30')
   })
 
@@ -49,6 +57,34 @@ describe('utils/dates', () => {
     const range = formatTimeRange('2026-12-17T08:30:00Z', '2026-12-17T10:00:00Z')
 
     expect(range).toMatch(/09:30.*11:00/)
+  })
+
+  it('calcule les bornes UTC de la semaine selon le fuseau de Paris', () => {
+    const week = getParisWeek(new Date('2026-12-17T10:00:00Z'))
+
+    expect(week.label).toBe('Semaine du 14 au 18 décembre')
+    expect(week.days.map(({ dateKey }) => dateKey)).toEqual([
+      '2026-12-14',
+      '2026-12-15',
+      '2026-12-16',
+      '2026-12-17',
+      '2026-12-18',
+    ])
+    expect(week.from).toBe('2026-12-13T23:00:00.000Z')
+    expect(week.to).toBe('2026-12-18T22:59:59.999Z')
+  })
+
+  it('applique le changement d’heure de Paris aux bornes de semaine', () => {
+    const week = getParisWeek(new Date('2026-03-31T10:00:00Z'))
+
+    expect(week.from).toBe('2026-03-29T22:00:00.000Z')
+    expect(week.to).toBe('2026-04-03T21:59:59.999Z')
+  })
+
+  it('formatNumericDate affiche la date courte de Paris, ex. 17/12/26', () => {
+    const date = formatNumericDate('2026-12-16T23:30:00Z')
+
+    expect(date).toBe('17/12/26')
   })
 
   it('convertit une séance vers la valeur locale de Paris pour son édition', () => {

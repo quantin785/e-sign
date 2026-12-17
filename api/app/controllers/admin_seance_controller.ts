@@ -43,6 +43,8 @@ export default class AdminSeanceController {
         startsAt: data.startsAt,
         endsAt: data.endsAt,
         location: data.location,
+        // Explicite : sinon la valeur par défaut de la base n'est pas reprise dans la réponse.
+        status: 'PLANNED',
       })
       await seance.load('classroom')
       await seance.load('trainer')

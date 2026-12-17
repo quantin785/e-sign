@@ -1,11 +1,16 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { UserFactory } from '#database/factories/user_factory'
+import { ClassroomFactory } from '#database/factories/classroom_factory'
+import { SeanceFactory } from '#database/factories/seance_factory'
 
 test.group('Planning ESIGN-04', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('F1 — R1 formateur : GET /api/planning/seances liste uniquement ses séances', async ({ client, assert }) => {
+  test('F1 — R1 formateur : GET /api/planning/seances liste uniquement ses séances', async ({
+    client,
+    assert,
+  }) => {
     const trainer = await UserFactory.apply('trainer').create()
 
     const response = await client.get('/api/planning/seances').loginAs(trainer)
@@ -14,7 +19,9 @@ test.group('Planning ESIGN-04', (group) => {
     assert.properties(response.body(), ['seances'])
   })
 
-  test('F3 — R1 admin : GET /api/planning/seances peut lister toutes les séances', async ({ client }) => {
+  test('F3 — R1 admin : GET /api/planning/seances peut lister toutes les séances', async ({
+    client,
+  }) => {
     const admin = await UserFactory.apply('admin').create()
 
     const response = await client.get('/api/planning/seances').loginAs(admin)
@@ -33,7 +40,10 @@ test.group('Planning ESIGN-04', (group) => {
   test('F5 — dates invalides : GET /api/planning/seances retourne 422', async ({ client }) => {
     const trainer = await UserFactory.apply('trainer').create()
 
-    const invalidDate = await client.get('/api/planning/seances').qs({ from: 'bad' }).loginAs(trainer)
+    const invalidDate = await client
+      .get('/api/planning/seances')
+      .qs({ from: 'bad' })
+      .loginAs(trainer)
     const reversedDates = await client
       .get('/api/planning/seances')
       .qs({ from: '2026-12-20', to: '2026-12-16' })
@@ -46,14 +56,16 @@ test.group('Planning ESIGN-04', (group) => {
   test('F7 — autre formateur : détail refusé 403', async ({ client, assert }) => {
     const trainer1 = await UserFactory.apply('trainer').create()
     const trainer2 = await UserFactory.apply('trainer').create()
-    const seance = await import('#database/factories/seance_factory').then(({ SeanceFactory }) =>
-      SeanceFactory.merge({ trainerId: trainer1.id }).create()
-    )
+    const classroom = await ClassroomFactory.create()
+    const seance = await SeanceFactory.merge({
+      classroomId: classroom.id,
+      trainerId: trainer1.id,
+    }).create()
 
     const response = await client.get(`/api/planning/seances/${seance.id}`).loginAs(trainer2)
 
     response.assertStatus(403)
-    assert.notProperties(response.body(), ['seance'])
+    assert.notAnyProperties(response.body(), ['seance'])
   })
 
   test('F8 — apprenant : détail refusé 403', async ({ client }) => {

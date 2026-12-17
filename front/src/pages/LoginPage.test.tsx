@@ -52,10 +52,11 @@ describe('pages/LoginPage — formulaire', () => {
 
 describe('pages/LoginPage — redirections', () => {
   it.each([
-    ['ADMIN', adminUser, '/admin'],
-    ['FORMATEUR', trainerUser, '/formateur'],
-    ['APPRENANT', studentUser, '/apprenant'],
-  ] as [string, User, string][])("F25 — une connexion %s réussie mène à l'accueil %s", async (_role, user, homePath) => {
+    // Accueils réels depuis ESIGN-11 (admin) et ESIGN-04 (formateur).
+    ['ADMIN', adminUser, '/admin', 'Planning des séances'],
+    ['FORMATEUR', trainerUser, '/formateur', 'Mon emploi du temps'],
+    ['APPRENANT', studentUser, '/apprenant', 'Mon espace'],
+  ] as [string, User, string, string][])("F25 — une connexion %s réussie mène à l'accueil %s", async (_role, user, homePath, homeTitle) => {
     const fetchMock = mockFetch({
       'GET /api/me': json(401, {}),
       [LOGIN_ROUTE]: json(200, { user }),
@@ -65,7 +66,7 @@ describe('pages/LoginPage — redirections', () => {
     await submitLoginForm(user.email, 'password')
 
     await waitFor(() => expect(currentPath(router)).toBe(homePath))
-    expect(await screen.findByText(/bientôt disponible/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: homeTitle })).toBeInTheDocument()
     const loginRequests = getRequestsTo(fetchMock, LOGIN_ROUTE)
     expect(loginRequests).toHaveLength(1)
     expect(JSON.parse(loginRequests[0].body as string)).toEqual({ email: user.email, password: 'password' })

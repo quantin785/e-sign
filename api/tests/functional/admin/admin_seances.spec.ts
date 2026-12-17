@@ -94,6 +94,7 @@ test.group('Admin — séances ESIGN-11', (group) => {
         endsAt: '2026-12-17T11:00',
         location: 'Salle 101',
       })
+      .withCsrfToken()
       .loginAs(admin)
 
     response.assertStatus(201)
@@ -117,6 +118,8 @@ test.group('Admin — séances ESIGN-11', (group) => {
     const admin = await UserFactory.apply('admin').create()
     const trainer = await UserFactory.apply('trainer').create()
     const classroom = await ClassroomFactory.create()
+    // Séance clôturée la veille : un formateur ne peut pas avoir deux séances qui se chevauchent.
+    const yesterday = DateTime.now().minus({ days: 1 }).startOf('hour')
     const openSeance = await SeanceFactory.merge({
       classroomId: classroom.id,
       trainerId: trainer.id,
@@ -126,12 +129,18 @@ test.group('Admin — séances ESIGN-11', (group) => {
       classroomId: classroom.id,
       trainerId: trainer.id,
       status: 'CLOSED',
+      startsAt: yesterday,
+      endsAt: yesterday.plus({ hours: 2 }),
       closedAt: DateTime.now(),
     }).create()
 
-    const openResponse = await client.delete(`/api/admin/seances/${openSeance.id}`).loginAs(admin)
+    const openResponse = await client
+      .delete(`/api/admin/seances/${openSeance.id}`)
+      .withCsrfToken()
+      .loginAs(admin)
     const closedResponse = await client
       .delete(`/api/admin/seances/${closedSeance.id}`)
+      .withCsrfToken()
       .loginAs(admin)
 
     openResponse.assertStatus(422)
@@ -144,6 +153,8 @@ test.group('Admin — séances ESIGN-11', (group) => {
     const admin = await UserFactory.apply('admin').create()
     const trainer = await UserFactory.apply('trainer').create()
     const classroom = await ClassroomFactory.create()
+    // Séance clôturée la veille : un formateur ne peut pas avoir deux séances qui se chevauchent.
+    const yesterday = DateTime.now().minus({ days: 1 }).startOf('hour')
     const openSeance = await SeanceFactory.merge({
       classroomId: classroom.id,
       trainerId: trainer.id,
@@ -153,6 +164,8 @@ test.group('Admin — séances ESIGN-11', (group) => {
       classroomId: classroom.id,
       trainerId: trainer.id,
       status: 'CLOSED',
+      startsAt: yesterday,
+      endsAt: yesterday.plus({ hours: 2 }),
       closedAt: DateTime.now(),
     }).create()
     const payload = {
@@ -167,10 +180,12 @@ test.group('Admin — séances ESIGN-11', (group) => {
     const openResponse = await client
       .put(`/api/admin/seances/${openSeance.id}`)
       .json(payload)
+      .withCsrfToken()
       .loginAs(admin)
     const closedResponse = await client
       .put(`/api/admin/seances/${closedSeance.id}`)
       .json(payload)
+      .withCsrfToken()
       .loginAs(admin)
 
     openResponse.assertStatus(422)
