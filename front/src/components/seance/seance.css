@@ -54,6 +54,11 @@
   white-space: nowrap;
 }
 
+.roll-call__step--done {
+  background: var(--color-present-soft);
+  color: var(--color-present);
+}
+
 .roll-call__toolbar {
   display: flex;
   align-items: center;
@@ -651,4 +656,285 @@
   text-align: center;
   color: var(--color-text-muted);
   pointer-events: none;
+}
+
+/* ---------- Suivi des signatures en direct (maquette 2.3) ---------- */
+
+/* Comme .page.roll-call : la classe générique .page centre, le suivi s'aligne à gauche. */
+.page.live-page {
+  align-items: stretch;
+  text-align: left;
+}
+
+.live-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Téléphone et tablette : une colonne (QR d'abord) ; grand écran : QR à gauche, signatures à droite. */
+.live-page__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .live-page__columns {
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
+  }
+}
+
+.live-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+
+.live-card__title {
+  font-size: 1.375rem;
+}
+
+.live-card__help {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Carte du QR : l'image s'adapte à la largeur de la carte (pas de 55vh comme sur le projecteur). */
+.live-qr-card .qr-page__image {
+  width: 100%;
+  height: auto;
+  max-width: 28rem;
+  align-self: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.live-qr-card .qr-countdown {
+  width: 100%;
+}
+
+.live-qr-card .qr-countdown__label,
+.live-qr-card .qr-countdown__validity {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Plein écran : seule cette carte est projetée, centrée sur fond uni. */
+.live-qr-card:fullscreen {
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.live-qr-card:fullscreen .qr-page__image {
+  height: 60vh;
+  width: auto;
+  max-width: 100%;
+}
+
+.live-qr-card:fullscreen .button {
+  display: none;
+}
+
+.live-signatures__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.live-signatures__counter {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.live-signatures__counter {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.live-signatures__bar {
+  height: 8px;
+  background: var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.live-signatures__fill {
+  height: 100%;
+  background: var(--color-success);
+  transition: width 0.3s ease;
+}
+
+/* Tableau : sur téléphone, chaque ligne devient un bloc empilé (comme l'appel). */
+.live-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.live-table th {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.live-table td {
+  padding: var(--space-2) var(--space-3);
+}
+
+.live-table tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.live-table td {
+  vertical-align: middle;
+}
+
+.live-table th:last-child {
+  text-align: right;
+}
+
+.live-table__student {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.live-table__name {
+  font-weight: 600;
+}
+
+/* Hauteur réservée à la vignette : la ligne ne saute pas quand l'image arrive. */
+.live-table__signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: 3rem;
+}
+
+@media (max-width: 719px) {
+  .live-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .live-table,
+  .live-table tbody,
+  .live-table tr,
+  .live-table td {
+    display: block;
+  }
+
+  .live-table tbody tr {
+    padding: var(--space-2) 0;
+  }
+
+  .live-table__signature {
+    justify-content: flex-start;
+  }
+
+  .live-card {
+    padding: var(--space-3);
+  }
+}
+
+/* Badges de la colonne Signature et de la colonne Appel */
+.live-badge,
+.live-call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.live-badge::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live-badge--signed,
+.live-call--present {
+  background: var(--color-present-soft);
+  color: var(--color-present);
+}
+
+.live-badge--refused,
+.live-call--absent {
+  background: var(--color-absent-soft);
+  color: var(--color-absent);
+}
+
+.live-call--late {
+  background: var(--color-late-soft);
+  color: var(--color-late);
+}
+
+.live-call--excused {
+  background: var(--color-excused-soft);
+  color: var(--color-excused);
+}
+
+.live-badge--waiting,
+.live-badge--none {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+/* Vignette de la signature : petite, sur fond blanc, jamais plus large que la cellule. */
+.signature-thumbnail {
+  width: 6rem;
+  max-width: 100%;
+  height: 3rem;
+  object-fit: contain;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Bandeau de connexion : invisible tant que la connexion est bonne (paragraphe vide). */
+.live-connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-late-soft);
+  border: 1px solid var(--color-late);
+  border-radius: var(--radius);
+  color: var(--color-late);
+}
+
+.live-connection:has(.live-connection__message:empty) {
+  display: none;
+}
+
+.live-connection__message {
+  margin: 0;
+  font-weight: 600;
 }

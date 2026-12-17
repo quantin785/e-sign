@@ -117,7 +117,7 @@ export function RollCallPage() {
       const entries = toEntries(students, statuses)
       if (entries.length > 0) await updateRollCall(seanceId, entries)
       await validateRollCall(seanceId)
-      navigate(`/formateur/seances/${seanceId}/qr`)
+      navigate(`/formateur/seances/${seanceId}/suivi`)
     } catch (error) {
       setSendError(errorMessageOf(error))
       setIsSending(false)
@@ -153,7 +153,7 @@ export function RollCallPage() {
       {/* Simple condition d'affichage : c'est le serveur qui décide de l'accès au QR. */}
       {seance.rollCallValidatedAt && seance.status !== 'CLOSED' && (
         <p className="roll-call__qr-link">
-          <Link to={`/formateur/seances/${seanceId}/qr`} className="button button--primary">
+          <Link to={`/formateur/seances/${seanceId}/suivi`} className="button button--primary">
             Afficher le QR
           </Link>
         </p>
