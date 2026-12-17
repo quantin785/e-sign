@@ -17,6 +17,7 @@ import { middleware } from '#start/kernel'
 
 const RollCallController = () => import('#controllers/seance_live/roll_call_controller')
 const QrController = () => import('#controllers/seance_live/qr_controller')
+const SeanceLiveController = () => import('#controllers/seance_live/seance_live_controller')
 
 router
   .group(() => {
@@ -25,6 +26,10 @@ router
     router.post('/seances/:id/roll-call/validate', [RollCallController, 'validate'])
     router.post('/seances/:id/qr', [QrController, 'store'])
     router.get('/seances/:id/qr/current', [QrController, 'current'])
+    router.get('/seances/:id/live', [SeanceLiveController, 'show'])
+    router
+      .get('/seances/:id/signatures/:studentId', [SeanceLiveController, 'signature'])
+      .where('studentId', router.matchers.number())
   })
   .prefix('/api')
   .where('id', router.matchers.number())
