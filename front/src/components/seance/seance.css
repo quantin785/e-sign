@@ -8,6 +8,13 @@
   --status-excused-bg: color-mix(in srgb, var(--color-excused) 15%, var(--color-surface));
 }
 
+/* La classe générique .page centre son contenu (pages provisoires) :
+   l'appel occupe toute la largeur et s'aligne à gauche, comme la maquette 2.2. */
+.page.roll-call {
+  align-items: stretch;
+  text-align: left;
+}
+
 .roll-call__links {
   margin-bottom: var(--space-2);
   font-size: 0.875rem;
@@ -124,6 +131,16 @@
 
   .roll-call__table tbody tr {
     padding: var(--space-2) 0;
+  }
+
+  /* Sur téléphone, les quatre boutons de statut prennent toute la largeur de la carte. */
+  .roll-call .status-picker {
+    display: flex;
+    width: 100%;
+  }
+
+  .roll-call .status-picker__button {
+    min-width: 0;
   }
 }
 
