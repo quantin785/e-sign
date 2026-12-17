@@ -1,34 +1,77 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
-import { listAdminSeances } from '../../api/admin'
+import { getAdminSeanceOptions, listAdminSeances, type AdminSeanceFilters, type AdminSeanceOptions } from '../../api/admin'
 import type { Seance } from '../../api/types'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator'
+import { SelectField } from '../../components/ui/SelectField'
+import { TextField } from '../../components/ui/TextField'
 import { formatDate, formatTimeRange } from '../../utils/dates'
+
+type SeanceFilterValues = {
+  date: string
+  classroomId: string
+  trainerId: string
+  status: NonNullable<AdminSeanceFilters['status']> | ''
+}
+
+const EMPTY_FILTERS: SeanceFilterValues = { date: '', classroomId: '', trainerId: '', status: '' }
+const SEANCE_STATUSES: NonNullable<AdminSeanceFilters['status']>[] = ['PLANNED', 'OPEN', 'CLOSED']
+
+function isSeanceStatus(value: string): value is NonNullable<AdminSeanceFilters['status']> {
+  return SEANCE_STATUSES.some((status) => status === value)
+}
 
 /** Liste admin des séances avec filtres. */
 export function AdminSeancesPage() {
   const [seances, setSeances] = useState<Seance[]>([])
+  const [options, setOptions] = useState<AdminSeanceOptions>({ classrooms: [], trainers: [] })
+  const [filters, setFilters] = useState<SeanceFilterValues>(EMPTY_FILTERS)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    void loadSeances()
+    async function loadPage() {
+      try {
+        const [seanceOptions, response] = await Promise.all([
+          getAdminSeanceOptions(),
+          listAdminSeances(),
+        ])
+        setOptions(seanceOptions)
+        setSeances(response.seances)
+      } catch (error) {
+        setErrorMessage(error instanceof ApiError ? error.message : 'Impossible de charger les séances.')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    void loadPage()
   }, [])
 
-  async function loadSeances() {
+  async function loadSeances(activeFilters: AdminSeanceFilters = {}) {
     setIsLoading(true)
     setErrorMessage(null)
     try {
-      const response = await listAdminSeances()
+      const response = await listAdminSeances(activeFilters)
       setSeances(response.seances)
     } catch (error) {
       setErrorMessage(error instanceof ApiError ? error.message : 'Impossible de charger les séances.')
     } finally {
       setIsLoading(false)
     }
+  }
+
+  function handleFilterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void loadSeances({
+      date: filters.date || undefined,
+      classroomId: filters.classroomId ? Number(filters.classroomId) : undefined,
+      trainerId: filters.trainerId ? Number(filters.trainerId) : undefined,
+      status: filters.status || undefined,
+    })
   }
 
   return (
@@ -40,6 +83,55 @@ export function AdminSeancesPage() {
         </div>
         <Link className="button button--primary" to="/admin/seances/new">Créer une séance</Link>
       </div>
+
+      <form className="admin-seances-filters" onSubmit={handleFilterSubmit}>
+        <TextField
+          label="Date"
+          type="date"
+          value={filters.date}
+          onChange={(event) => setFilters({ ...filters, date: event.target.value })}
+        />
+        <SelectField
+          label="Classe"
+          placeholder="Toutes les classes"
+          value={filters.classroomId}
+          options={options.classrooms.map(({ id, name }) => ({ value: String(id), label: name }))}
+          onChange={(classroomId) => setFilters({ ...filters, classroomId })}
+        />
+        <SelectField
+          label="Formateur"
+          placeholder="Tous les formateurs"
+          value={filters.trainerId}
+          options={options.trainers.map(({ id, firstName, lastName }) => ({
+            value: String(id),
+            label: `${firstName} ${lastName}`,
+          }))}
+          onChange={(trainerId) => setFilters({ ...filters, trainerId })}
+        />
+        <SelectField
+          label="Statut"
+          placeholder="Tous les statuts"
+          value={filters.status}
+          options={[
+            { value: 'PLANNED', label: 'Planifiée' },
+            { value: 'OPEN', label: 'Ouverte' },
+            { value: 'CLOSED', label: 'Clôturée' },
+          ]}
+          onChange={(status) => setFilters({ ...filters, status: isSeanceStatus(status) ? status : '' })}
+        />
+        <Button type="submit" disabled={isLoading}>Filtrer</Button>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={isLoading}
+          onClick={() => {
+            setFilters(EMPTY_FILTERS)
+            void loadSeances()
+          }}
+        >
+          Effacer
+        </Button>
+      </form>
 
       {isLoading ? <LoadingIndicator /> : null}
       {errorMessage ? (
