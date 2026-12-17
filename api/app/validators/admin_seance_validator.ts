@@ -10,7 +10,11 @@ export const adminSeanceValidator = vine.create({
 })
 
 export const adminSeanceQueryValidator = vine.create({
-  date: vine.string().optional(),
+  date: vine
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   classroomId: vine.number().optional(),
   trainerId: vine.number().optional(),
   status: vine.enum(['PLANNED', 'OPEN', 'CLOSED']).optional(),
