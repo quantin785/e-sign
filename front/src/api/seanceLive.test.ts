@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRollCall, updateRollCall, validateRollCall } from './seanceLive'
+import { createQr, getCurrentQr, getRollCall, updateRollCall, validateRollCall } from './seanceLive'
 import { ApiError } from './client'
 import { getRequests, getRequestsTo, json, mockFetch, setXsrfCookie } from '../test/fixtures'
 
@@ -46,6 +46,36 @@ describe('api/seanceLive', () => {
     await expect(postResult).rejects.toMatchObject({
       status: 422,
       message: 'Il manque le statut de 2 apprenant(s).',
+    })
+  })
+
+  it("T41 — createQr : POST avec X-XSRF-TOKEN ; getCurrentQr : GET sans jeton ; l'erreur 409 remonte le message", async () => {
+    setXsrfCookie('tok')
+    const display = { seanceId: 5, code: 'abc', scanPath: '/scan?seance=5&code=abc' }
+    const fetchMock = mockFetch({
+      'POST /api/seances/5/qr': json(200, display),
+      'GET /api/seances/5/qr/current': json(200, display),
+    })
+
+    await createQr(5)
+    await getCurrentQr(5)
+
+    const [postRequest] = getRequestsTo(fetchMock, 'POST /api/seances/5/qr')
+    const [getRequest] = getRequestsTo(fetchMock, 'GET /api/seances/5/qr/current')
+    expect(getRequests(fetchMock)).toHaveLength(2)
+    expect(postRequest.headers.get('X-XSRF-TOKEN')).toBe('tok')
+    expect(getRequest.headers.get('X-XSRF-TOKEN')).toBeNull()
+
+    mockFetch({
+      'POST /api/seances/5/qr': json(409, { message: "Validez l'appel avant d'afficher le QR." }),
+    })
+
+    const refused = createQr(5)
+
+    await expect(refused).rejects.toBeInstanceOf(ApiError)
+    await expect(refused).rejects.toMatchObject({
+      status: 409,
+      message: "Validez l'appel avant d'afficher le QR.",
     })
   })
 })

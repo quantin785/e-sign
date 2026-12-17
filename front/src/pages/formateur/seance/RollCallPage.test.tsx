@@ -123,8 +123,17 @@ function expectPressed(label: StatusLabel, studentIndex: number, isPressed: bool
   expect(statusButtons(label)[studentIndex]).toHaveAttribute('aria-pressed', String(isPressed))
 }
 
+/** Écritures de l'appel. La création du QR est exclue : elle vient de la page du QR, ouverte après la validation. */
 function writeRequests(fetchMock: ReturnType<typeof mockFetch>) {
-  return getRequests(fetchMock).filter((request) => request.method !== 'GET')
+  return getRequests(fetchMock).filter((request) => request.method !== 'GET' && !request.url.endsWith('/qr'))
+}
+
+/** Après la validation, le formateur arrive sur la page du QR (étape 2). */
+async function expectQrPage() {
+  expect(await screen.findByRole('link', { name: /Retour à l.appel/ })).toHaveAttribute(
+    'href',
+    '/formateur/seances/1/appel',
+  )
 }
 
 describe('RollCallPage : affichage', () => {
@@ -152,7 +161,7 @@ describe('RollCallPage : affichage', () => {
     expectCounter('En retard', 1)
     expectCounter('Absents', 1)
     expectCounter('Excusés', 0)
-    expectCounter('Sans statut', 1)
+    expect(screen.getByText('Sans statut : 1')).toBeInTheDocument()
     expectCounter('Inscrits', 4)
   })
 
@@ -191,7 +200,7 @@ describe('RollCallPage : affichage', () => {
     expectPressed('Absent', 0, false)
     expectCounter('Présents', 1)
     expectCounter('Absents', 0)
-    expectCounter('Sans statut', 2)
+    expect(screen.getByText('Sans statut : 2')).toBeInTheDocument()
     expect(fetchMock.mock.calls).toHaveLength(requestCountAfterLoad)
   })
 
@@ -253,7 +262,7 @@ describe('RollCallPage : confirmation et envoi', () => {
 
     clickButton('Confirmer')
 
-    await screen.findByText(/Appel validé à/)
+    await expectQrPage()
     const writes = writeRequests(fetchMock)
     expect(writes.map((request) => `${request.method} ${request.url}`)).toEqual([
       `PUT ${ROLL_CALL_ROUTE}`,
@@ -302,14 +311,13 @@ describe('RollCallPage : confirmation et envoi', () => {
     expect(getRequestsTo(fetchMock, PUT_ROLL_CALL)).toHaveLength(1)
 
     await pendingPut.resolveWith(json(200, makeRollCall(students)))
-    await screen.findByText(/Appel validé à/)
+    await expectQrPage()
     expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(1)
   })
 
-  it('T97 — succès : « Appel validé à HH:MM », lecture seule, état issu de la réponse de l’API', async () => {
+  it('T97 — succès : l’appel est validé puis la page du QR s’ouvre', async () => {
     const students = threeStudents()
-    const validated = validatedRollCall(withStatuses(students, ['LATE', 'PRESENT', 'ABSENT']))
-    await openPage(makeRollCall(students), { [POST_VALIDATE]: json(200, validated) })
+    const fetchMock = await openPage(makeRollCall(students))
     chooseStatus('Présent', 0)
     chooseStatus('Présent', 1)
     chooseStatus('Absent', 2)
@@ -317,13 +325,10 @@ describe('RollCallPage : confirmation et envoi', () => {
     clickButton(VALIDATE_BUTTON)
     clickButton('Confirmer')
 
-    await screen.findByText(/Appel validé à 14:42/)
-    STATUS_LABELS.forEach((label) => statusButtons(label).forEach((button) => expect(button).toBeDisabled()))
+    await expectQrPage()
+    expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(1)
     expect(screen.queryByRole('button', { name: VALIDATE_BUTTON })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tous présents' })).not.toBeInTheDocument()
-    // Le premier inscrit était Présent à l'écran : c'est la réponse de l'API (Retard) qui fait foi.
-    expectPressed('Retard', 0, true)
-    expectPressed('Présent', 0, false)
   })
 
   it('T98 — erreur 422 : message de l’API dans une Alert, saisie conservée, page de nouveau active', async () => {
@@ -375,7 +380,7 @@ describe('RollCallPage : confirmation et envoi', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(MISSING_STATUS_MESSAGE)
     confirmRollCall()
 
-    await screen.findByText(/Appel validé à 14:42/)
+    await expectQrPage()
     expect(getRequestsTo(fetchMock, POST_VALIDATE)).toHaveLength(2)
   })
 })
@@ -471,5 +476,45 @@ describe('RollCallPage : lecture seule, erreurs de chargement et droits', () => 
 
     expect(screen.getByText(htmlName, { exact: false })).toBeInTheDocument()
     expect(document.querySelector('img')).toBeNull()
+  })
+})
+
+describe('RollCallPage : lien « Afficher le QR »', () => {
+  const QR_LINK_NAME = /Afficher le QR/
+
+  it('T55 — appel déjà validé au chargement (séance OPEN) : lien vers la page du QR', async () => {
+    await openPage(validatedRollCall(threeStudents()))
+
+    const link = screen.getByRole('link', { name: QR_LINK_NAME })
+
+    expect(link).toHaveAttribute('href', '/formateur/seances/1/qr')
+  })
+
+  it('T56 — juste après la confirmation, on arrive sur la page du QR sans recharger', async () => {
+    await openPage(makeRollCall(withStatuses(threeStudents(), ['PRESENT', 'PRESENT', 'PRESENT'])))
+    const linkBeforeValidation = screen.queryByRole('link', { name: QR_LINK_NAME })
+
+    clickButton(VALIDATE_BUTTON)
+    clickButton('Confirmer')
+
+    await expectQrPage()
+    expect(linkBeforeValidation).not.toBeInTheDocument()
+  })
+
+  it('T57 — pas de lien si l’appel n’est pas validé, ni si la séance est CLOSED', async () => {
+    await openPage(makeRollCall(threeStudents()))
+    const linkWhenNotValidated = screen.queryByRole('link', { name: QR_LINK_NAME })
+    cleanup()
+
+    await openPage(
+      makeRollCall(
+        threeStudents(),
+        { status: 'CLOSED', rollCallValidatedAt: '2026-12-17T13:42:00.000Z' },
+        false,
+      ),
+    )
+
+    expect(linkWhenNotValidated).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: QR_LINK_NAME })).not.toBeInTheDocument()
   })
 })
