@@ -10,10 +10,19 @@ const TIME_RANGE_SEPARATOR = ' – '
 
 const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
   timeZone: TIME_ZONE,
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit',
+})
+
+const dateTimeLocalFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
   year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 })
 
 const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
@@ -22,7 +31,7 @@ const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
 })
 
-/** Date complète, ex. `jeudi 17 décembre 2026`. */
+/** Date au format français court, ex. `17/12/26`. */
 export function formatDate(isoDate: string): string {
   return dateFormatter.format(new Date(isoDate))
 }
@@ -35,6 +44,13 @@ export function formatTime(isoDate: string): string {
 /** Date et heure, ex. `jeudi 17 décembre 2026 à 09:30`. */
 export function formatDateTime(isoDate: string): string {
   return `${formatDate(isoDate)} à ${formatTime(isoDate)}`
+}
+
+/** Convertit une date ISO en valeur compatible avec `datetime-local`, à l'heure de Paris. */
+export function toParisDateTimeLocal(isoDate: string): string {
+  const parts = dateTimeLocalFormatter.formatToParts(new Date(isoDate))
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`
 }
 
 /** Plage horaire, ex. `09:30 – 11:00`. */

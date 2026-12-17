@@ -3,9 +3,11 @@
  * Les chemins sont absolus et commencent par `/admin`.
  */
 import type { RouteObject } from 'react-router'
-import { ComingSoonPage } from '../pages/ComingSoonPage'
+import { AdminSeancesPage } from '../pages/admin/AdminSeancesPage'
+import { AdminSeanceFormPage } from '../pages/admin/AdminSeanceFormPage'
 
 export const adminRoutes: RouteObject[] = [
-  // Page provisoire, remplacée par ESIGN-11.
-  { path: '/admin', element: <ComingSoonPage title="Planning des séances" /> },
+  { path: '/admin', element: <AdminSeancesPage /> },
+  { path: '/admin/seances/new', element: <AdminSeanceFormPage /> },
+  { path: '/admin/seances/:id/edit', element: <AdminSeanceFormPage /> },
 ]
