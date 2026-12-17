@@ -5,22 +5,24 @@
 |
 | Propriétaire : zone A (plan.md, section 3.1). Fichier déjà importé par start/routes.ts.
 |
-| Modèle à suivre :
-|
-|   router
-|     .group(() => {
-|       // routes /seances/:id/..., /emargements/:id/status
-|     })
-|     .prefix('/api')
-|     .use(middleware.auth())
-|
-| - `middleware.auth()` (import { middleware } from '#start/kernel') est obligatoire :
-|   il refuse aussi un compte désactivé pendant sa session.
-| - Droits : `bouncer.authorize(...)` avec SeancePolicy.act (formateur de la séance en cours, admin).
+| - `middleware.auth()` est obligatoire : il refuse aussi un compte désactivé pendant sa session.
+| - Droits : SeancePolicy dans les contrôleurs (jamais seulement l'interface).
 | - L'utilisateur vient toujours de `auth.user`, jamais du corps de la requête.
-| - Réponses : `user.toApiJson()`, `emargement.toApiJson()`, jamais un modèle brut
-|   (il contiendrait la signature, l'IP ou le user agent).
+| - Réponses : jamais un modèle brut (il contiendrait la signature, l'IP ou le user agent).
 |
 */
 
-export {}
+import router from '@adonisjs/core/services/router'
+import { middleware } from '#start/kernel'
+
+const RollCallController = () => import('#controllers/seance_live/roll_call_controller')
+
+router
+  .group(() => {
+    router.get('/seances/:id/roll-call', [RollCallController, 'show'])
+    router.put('/seances/:id/roll-call', [RollCallController, 'update'])
+    router.post('/seances/:id/roll-call/validate', [RollCallController, 'validate'])
+  })
+  .prefix('/api')
+  .where('id', router.matchers.number())
+  .use(middleware.auth())
