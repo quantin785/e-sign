@@ -17,6 +17,8 @@ import { SCAN_REFUSAL_REASONS } from '#services/scan/scan_refusal_reporter'
 import { SIGN_TICKET_TTL_MINUTES } from '#services/scan/sign_ticket'
 import db from '@adonisjs/lucid/services/db'
 import type Classroom from '#models/classroom'
+import type Seance from '#models/seance'
+import type User from '#models/user'
 import {
   captureError,
   createClassroom,
@@ -28,6 +30,14 @@ import {
   markStudents,
   truncateAllTables,
 } from '../seance_live/roll_call_fixtures.js'
+import {
+  restoreBroadcast,
+  restoreLogError,
+  isoToMillis,
+  spyOnLogError,
+  stubBroadcast,
+  stubBroadcastThatThrows,
+} from '../seance_live/live_fixtures.js'
 import {
   CLIENT,
   MINUTE,
@@ -577,5 +587,170 @@ test.group('ScanService.sign : concurrence', (group) => {
       assert.lengthOf(rows, 1)
       assert.equal(rows[0].signature, winnerSignature)
     }
+  })
+})
+
+type Scenario = Awaited<ReturnType<typeof createScanScenario>>
+
+/** Cas de signature refusée du test T11, avec l'exception d'ESIGN-07 attendue. */
+const REFUSED_SIGNATURES = {
+  NO_TICKET: SignTicketInvalidException,
+  OTHER_STUDENT_TICKET: SignTicketInvalidException,
+  CLOSED_BEFORE_SIGN: SeanceClosedDuringSignException,
+  MARKED_ABSENT: NotMarkedPresentException,
+  ENROLLMENT_LEFT: NotEnrolledException,
+  ALREADY_SIGNED: AlreadySignedException,
+}
+type RefusedSignatureCase = keyof typeof REFUSED_SIGNATURES
+
+/** Place A dans la situation du cas : l'appel suivant à `sign` doit être refusé. */
+async function prepareRefusedSignature(
+  kind: RefusedSignatureCase,
+  scenario: Scenario,
+  now: DateTime
+) {
+  const { seance, classroom, studentA, studentB } = scenario
+  const ticket = ticketFor(studentA, seance, now)
+  if (kind === 'NO_TICKET') return undefined
+  if (kind === 'OTHER_STUDENT_TICKET') return ticketFor(studentB, seance, now)
+  if (kind === 'CLOSED_BEFORE_SIGN') await closeSeanceInDatabase(seance.id, now)
+  if (kind === 'MARKED_ABSENT') await setRowStatus(seance.id, studentA.id, 'ABSENT')
+  if (kind === 'ENROLLMENT_LEFT') await setEnrollmentStatus(studentA.id, classroom.id, 'LEFT')
+  if (kind === 'ALREADY_SIGNED') {
+    await service.sign(studentA, seance.id, ticket, SIGNATURE, CLIENT, now)
+  }
+  return ticket
+}
+
+/** Lecture de la ligne de l'apprenant, lancée au moment de la diffusion (sur une autre connexion). */
+function stubBroadcastThatReadsRow(seance: Seance, student: User) {
+  const reads: Promise<any>[] = []
+  const stub = stubBroadcast(() => {
+    reads.push(readRow(seance.id, student.id))
+  })
+  return { stub, reads }
+}
+
+test.group('ScanService.sign : publication', (group) => {
+  group.each.setup(() => truncateAllTables())
+  group.each.teardown(() => restoreBroadcast())
+  group.each.teardown(() => truncateAllTables())
+
+  test('T10 — R4 formateur, publication après le commit : une signature réussie publie un seul SIGNED, quand la ligne est déjà visible hors transaction', async ({
+    assert,
+  }) => {
+    const { t0, seance, otherSeance, studentA } = await createScanScenario()
+    const now = at(t0, 7 * SECOND)
+    const ticket = ticketFor(studentA, seance, now)
+    const { stub, reads } = stubBroadcastThatReadsRow(seance, studentA)
+
+    await service.sign(studentA, seance.id, ticket, SIGNATURE, CLIENT, now)
+    const rowSeenAtPublication = await reads[0]
+
+    const events = stub.publishedOn(`seances/${seance.id}`)
+    const row = await readRow(seance.id, studentA.id)
+    assert.lengthOf(stub.published(), 1)
+    assert.lengthOf(events, 1)
+    assert.deepEqual(
+      { type: events[0].payload.type, studentId: events[0].payload.studentId },
+      { type: 'SIGNED', studentId: studentA.id }
+    )
+    assert.equal(events[0].payload.method, 'QR')
+    assert.equal(isoToMillis(events[0].payload.signedAt), row.signed_at.getTime())
+    assert.isNotNull(rowSeenAtPublication.signed_at)
+    assert.lengthOf(stub.publishedOn(`seances/${otherSeance.id}`), 0)
+  })
+
+  test("T12 — R5 apprenant, concurrence : deux signatures simultanées (double clic) ne publient qu'un seul SIGNED", async ({
+    assert,
+  }) => {
+    const ATTEMPTS = 5
+    const stub = stubBroadcast()
+
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      stub.clear()
+      const classroom = await createClassroom()
+      const now = DateTime.now()
+      const { seance } = await createSeanceWithQr(classroom, now)
+      const student = await createStudent(classroom)
+      await markStudents(seance, [student], 'PRESENT')
+      const ticket = ticketFor(student, seance, now)
+
+      await Promise.allSettled([
+        service.sign(student, seance.id, ticket, SIGNATURE, CLIENT, now),
+        service.sign(student, seance.id, ticket, OTHER_SIGNATURE, CLIENT, now),
+      ])
+
+      const events = stub.publishedOn(`seances/${seance.id}`)
+      const row = await readRow(seance.id, student.id)
+      assert.lengthOf(events, 1)
+      assert.equal(events[0].payload.type, 'SIGNED')
+      assert.equal(isoToMillis(events[0].payload.signedAt), row.signed_at.getTime())
+    }
+  }).timeout(20_000)
+})
+
+test.group('ScanService.sign et scan : diffusion', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.teardown(() => restoreBroadcast())
+  group.each.teardown(() => restoreLogError())
+
+  const REFUSED_CASES = Object.keys(REFUSED_SIGNATURES) as RefusedSignatureCase[]
+  REFUSED_CASES.forEach((kind) => {
+    test(`T11 — une signature refusée ne publie rien (${kind})`, async ({ assert }) => {
+      const scenario = await createScanScenario()
+      const { t0, seance, studentA } = scenario
+      const now = at(t0, 7 * SECOND)
+      const stub = stubBroadcast()
+      const ticket = await prepareRefusedSignature(kind, scenario, now)
+      const publishedBefore = stub.published().length
+
+      const error = await captureError(() =>
+        service.sign(studentA, seance.id, ticket, OTHER_SIGNATURE, CLIENT, now)
+      )
+
+      assert.instanceOf(error, REFUSED_SIGNATURES[kind])
+      assert.lengthOf(stub.published(), publishedBefore)
+    })
+  })
+
+  test('T13 — une diffusion qui échoue ne fait pas échouer la signature', async ({ assert }) => {
+    const { t0, seance, studentA } = await createScanScenario()
+    const now = at(t0, 7 * SECOND)
+    const ticket = ticketFor(studentA, seance, now)
+    stubBroadcastThatThrows()
+    const errorSpy = spyOnLogError()
+
+    const result = await service.sign(studentA, seance.id, ticket, SIGNATURE, CLIENT, now)
+
+    const row = await readRow(seance.id, studentA.id)
+    assert.equal(result.emargement.id, row.id)
+    assert.equal(result.seance.id, seance.id)
+    assert.equal(row.signed_at.getTime(), now.toMillis())
+    assert.equal(row.signature, SIGNATURE)
+    assert.equal(row.method, 'QR')
+    assert.lengthOf(errorSpy.calls(), 1)
+  })
+
+  test('T14 — le scan transmet son heure now au signalement : le refus est diffusé avec cette heure', async ({
+    assert,
+  }) => {
+    const { t0, seance, studentA } = await createScanScenario()
+    const now = at(t0, 5 * SECOND)
+    await setRowStatus(seance.id, studentA.id, 'ABSENT')
+    const code = await currentCodeOf(seance, now)
+    const rowBefore = await readRow(seance.id, studentA.id)
+    const stub = stubBroadcast()
+
+    const error = await captureError(() => service.scan(studentA, seance.id, code, now))
+
+    const events = stub.publishedOn(`seances/${seance.id}`)
+    assert.instanceOf(error, NotMarkedPresentException)
+    assert.lengthOf(stub.published(), 1)
+    assert.equal(events[0].payload.type, 'SCAN_REFUSED')
+    assert.equal(events[0].payload.studentId, studentA.id)
+    assert.equal(events[0].payload.reason, 'NOT_MARKED_PRESENT')
+    assert.equal(isoToMillis(events[0].payload.refusedAt), now.toMillis())
+    assert.deepEqual(await readRow(seance.id, studentA.id), rowBefore)
   })
 })

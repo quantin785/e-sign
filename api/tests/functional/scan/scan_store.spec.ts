@@ -15,6 +15,7 @@ import {
   setRowStatus,
 } from '../../unit/scan/scan_fixtures.js'
 import { freezeNowAt } from '../../unit/seance_live/roll_call_fixtures.js'
+import { isoToMillis, listenToBroadcasts } from '../../unit/seance_live/live_fixtures.js'
 import { SIGN_TICKET_KEY, postScan } from './scan_requests.js'
 
 /** Instant (millisecondes) situé `offsetMs` après le début de la fenêtre `t0`. */
@@ -187,5 +188,41 @@ test.group('POST /api/scan', (group) => {
     assert.isAtMost(retryAfter, 60)
     assert.isUndefined(blocked.session()[SIGN_TICKET_KEY])
     otherStudent.assertStatus(200)
+  })
+})
+
+test.group('POST /api/scan : diffusion', (group) => {
+  let listener: ReturnType<typeof listenToBroadcasts>
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.setup(() => limiter.clear())
+  group.each.setup(() => {
+    listener = listenToBroadcasts()
+    return () => listener.restore()
+  })
+  group.each.teardown(() => freezeNowAt(Date.now())())
+
+  test("T28 — POST /api/scan d'un apprenant marqué Absent répond 403 et publie un SCAN_REFUSED", async ({
+    client,
+    assert,
+  }) => {
+    const { t0, seance, studentA } = await createScanScenario()
+    const now = at(t0, 5 * SECOND)
+    freezeNowAt(now.toMillis())
+    await setRowStatus(seance.id, studentA.id, 'ABSENT')
+    const code = await currentCodeOf(seance, now)
+
+    const response = await postScan(client, { seanceId: seance.id, code }, studentA)
+
+    response.assertStatus(403)
+    response.assertBody(NOT_MARKED_PRESENT)
+    const published = await listener.published()
+    assert.lengthOf(published, 1)
+    assert.equal(published[0].channel, `seances/${seance.id}`)
+    const payload = published[0].payload
+    assert.deepEqual(Object.keys(payload).sort(), ['reason', 'refusedAt', 'studentId', 'type'])
+    assert.equal(payload.type, 'SCAN_REFUSED')
+    assert.equal(payload.studentId, studentA.id)
+    assert.equal(payload.reason, 'NOT_MARKED_PRESENT')
+    assert.equal(isoToMillis(payload.refusedAt), now.toMillis())
   })
 })
