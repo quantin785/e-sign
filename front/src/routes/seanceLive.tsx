@@ -5,6 +5,7 @@
 import type { RouteObject } from 'react-router'
 import { QrPage } from '../pages/formateur/seance/QrPage'
 import { RollCallPage } from '../pages/formateur/seance/RollCallPage'
+import { ScanPage } from '../pages/apprenant/scan/ScanPage'
 
 /**
  * Pages du formateur, sous le layout formateur (accès : formateur et admin).
@@ -26,4 +27,4 @@ export const seanceLiveFullscreenRoutes: RouteObject[] = [
  * Pages de l'apprenant, sous le layout apprenant (accès : apprenant).
  * URL du contrat : `/scan`.
  */
-export const seanceLiveStudentRoutes: RouteObject[] = []
+export const seanceLiveStudentRoutes: RouteObject[] = [{ path: '/scan', element: <ScanPage /> }]
