@@ -222,7 +222,7 @@ D1 à D6 sont **validées par l'équipe** (16/12/2026). Elles touchent le schém
 
 ### Maquettes par ticket
 
-Les maquettes sont dans [`maquette/`](maquette/). Chaque ticket front s'appuie sur les siennes.
+Les maquettes sont dans [`maquette/`](maquette/). Chaque ticket front doit respecter exactement l'image.
 
 | Maquette | Ticket | Zone |
 |---|---|---|
