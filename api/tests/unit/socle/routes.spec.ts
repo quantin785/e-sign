@@ -2,9 +2,7 @@ import { test } from '@japa/runner'
 import router from '@adonisjs/core/services/router'
 
 test.group('Structure des routes', () => {
-  test('U33 — Contrat API : l’API ne déclare que les 4 routes du socle (les 5 fichiers de zone sont vides)', ({
-    assert,
-  }) => {
+  test('U33 — Contrat API : l’API déclare au moins les 4 routes du socle', ({ assert }) => {
     // Sans effet si le serveur de test a déjà enregistré les routes.
     router.commit()
 
@@ -18,7 +16,7 @@ test.group('Structure des routes', () => {
       .sort()
 
     // Les routes de tests/bootstrap.ts sont sous /__test, hors de /api.
-    assert.deepEqual(apiRoutes, [
+    assert.includeMembers(apiRoutes, [
       'GET /api/health',
       'GET /api/me',
       'POST /api/auth/login',

@@ -3,12 +3,15 @@
  * sans toucher à `App.tsx`. Les chemins sont absolus.
  */
 import type { RouteObject } from 'react-router'
+import { RollCallPage } from '../pages/formateur/seance/RollCallPage'
 
 /**
  * Pages du formateur, sous le layout formateur (accès : formateur et admin).
  * URLs du contrat : `/formateur/seances/:id/appel`, `/formateur/seances/:id/suivi`.
  */
-export const seanceLiveTrainerRoutes: RouteObject[] = []
+export const seanceLiveTrainerRoutes: RouteObject[] = [
+  { path: '/formateur/seances/:id/appel', element: <RollCallPage /> },
+]
 
 /**
  * Pages plein écran, sans en-tête, pour le projecteur (accès : formateur et admin).
