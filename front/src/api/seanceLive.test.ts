@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  createConnectionId,
   createQr,
   getCurrentQr,
   getRollCall,
@@ -193,5 +194,19 @@ describe('api/seanceLive : suivi en direct', () => {
     expect(transmit.close).toHaveBeenCalledTimes(1)
     expect(handlers.onEvent).not.toHaveBeenCalled()
     expect(handlers.onSubscribed).not.toHaveBeenCalled()
+  })
+
+  it('T32b — l’identifiant de connexion ne dépend pas de crypto.randomUUID (absent en http sur le réseau local)', () => {
+    const randomUUID = vi.spyOn(crypto, 'randomUUID')
+    const { transmit } = subscribeToSeance5()
+
+    const first = transmit.options.uidGenerator?.()
+    const second = createConnectionId()
+
+    expect(transmit.options.uidGenerator).toBe(createConnectionId)
+    expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(second).not.toBe(first)
+    expect(randomUUID).not.toHaveBeenCalled()
+    randomUUID.mockRestore()
   })
 })

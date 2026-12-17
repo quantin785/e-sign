@@ -119,6 +119,20 @@ export type SeanceLiveHandlers = {
 const ACCESS_DENIED_STATUS = 400
 
 /**
+ * Identifiant aléatoire (format UUID v4) de la connexion Transmit.
+ * Le client Transmit utilise par défaut `crypto.randomUUID`, absent hors contexte sécurisé
+ * (page ouverte en http sur une IP du réseau local, ex. démo sur téléphone) :
+ * `crypto.getRandomValues` existe partout et reste imprévisible.
+ */
+export function createConnectionId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40 // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80 // variante RFC 4122
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+/**
  * Ouvre le flux SSE de la séance (canal `seances/:id`) et s'abonne.
  * Le client Transmit envoie le cookie de session et le jeton CSRF tout seul.
  *
@@ -130,6 +144,7 @@ export function subscribeToSeanceLive(seanceId: number, handlers: SeanceLiveHand
 
   const transmit = new Transmit({
     baseUrl: window.location.origin,
+    uidGenerator: createConnectionId,
     onSubscription: (subscribedChannel) => {
       if (!isClosed && subscribedChannel === channel) handlers.onSubscribed()
     },

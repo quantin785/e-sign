@@ -17,6 +17,7 @@ type MessageHandler = (message: unknown) => void
 /** Options que le code de l'application passe au constructeur de `Transmit`. */
 export type FakeTransmitOptions = {
   baseUrl: string
+  uidGenerator?: () => string
   onSubscription?: (channel: string) => void
   onSubscribeFailed?: (response: Response) => void
   onReconnectAttempt?: (attempt: number) => void
