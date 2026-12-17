@@ -24,3 +24,31 @@ export const loginThrottle = limiter.use({
   duration: '1 minute',
   blockDuration: '5 minutes',
 })
+
+/** Scans tolérés par minute et par apprenant (R9). */
+export const SCAN_MAX_PER_MINUTE = 5
+
+/** Signatures tolérées par minute et par apprenant (renvois après une erreur de tracé). */
+export const SIGN_MAX_PER_MINUTE = 10
+
+/**
+ * Scan du QR : 5 requêtes par minute et par apprenant, refusées ou non (429 au-delà).
+ * À placer après `middleware.auth()` : la clé est toujours un utilisateur connecté.
+ */
+export const scanThrottle = limiter.define('scan', (ctx) => {
+  return limiter
+    .allowRequests(SCAN_MAX_PER_MINUTE)
+    .every('1 minute')
+    .usingKey(`scan_${ctx.auth.getUserOrFail().id}`)
+})
+
+/**
+ * Signature : 10 requêtes par minute et par apprenant (429 au-delà).
+ * À placer après `middleware.auth()` : la clé est toujours un utilisateur connecté.
+ */
+export const signThrottle = limiter.define('sign', (ctx) => {
+  return limiter
+    .allowRequests(SIGN_MAX_PER_MINUTE)
+    .every('1 minute')
+    .usingKey(`sign_${ctx.auth.getUserOrFail().id}`)
+})

@@ -125,7 +125,7 @@ export function findSeanceWithRelations(seanceId: number) {
 }
 
 /** Requête des inscriptions ACTIVE de la classe de la séance (dans la transaction si fournie). */
-function activeEnrollments(seance: Seance, trx?: TransactionClientContract) {
+export function activeEnrollments(seance: Seance, trx?: TransactionClientContract) {
   return Enrollment.query(trx ? { client: trx } : undefined)
     .where('classroomId', seance.classroomId)
     .where('status', 'ACTIVE')
