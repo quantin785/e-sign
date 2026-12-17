@@ -9,7 +9,7 @@ export function TrainerLayout() {
   return (
     <>
       <AppHeader navigationLinks={NAVIGATION_LINKS} />
-      <main className="app-main">
+      <main className="app-main app-main--wide">
         <Outlet />
       </main>
     </>
