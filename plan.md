@@ -49,7 +49,7 @@ Statuts : ⬜ à faire · 🟡 en cours · 🔵 PR ouverte · ✅ fusionné · �
 | 0 | ESIGN-01 | Socle API : schéma complet, modèles, seeds, connexion, policies | — | ✅ | #18 |
 | 1 | ESIGN-05 | Appel et validation de l'appel | 01 | 🟡 | |
 | 2 | ESIGN-06 | QR tournant (30 s) affiché après l'appel | 05 | 🟡 | |
-| 3 | ESIGN-07 | Scan du QR, vérifications et signature | 06 | ⬜ | |
+| 3 | ESIGN-07 | Scan du QR, vérifications et signature | 06 | 🟡 | |
 | 4 | ESIGN-08 | Suivi des signatures en direct (Transmit) | 07 | ⬜ | |
 | 5 | ESIGN-09 | Corrections de statut et présence manuelle | 05 | ⬜ | |
 | 6 | ESIGN-10 | Clôture manuelle et automatique, statut final | 07 | ⬜ | |
@@ -366,6 +366,7 @@ Chacun écrit **uniquement dans sa section** (décision, blocage, changement de 
 | 2026-12-16 | `SeancePolicy.act` couvre l'appel et le QR de la séance en cours (jusqu'à `ends_at`) : ESIGN-09 (corrections) et ESIGN-10 (clôture) définiront leur propre fenêtre, jusqu'à la clôture automatique. |
 | 2026-12-17 | ESIGN-05 développé (QA ✅, review ✅). Route `GET /api/seances/:id/roll-call` ajoutée au contrat. Test socle U33 assoupli (vérifie la présence des routes du socle, plus l'égalité exacte) : B doit faire `git merge develop` sinon ses tests échouent. Styles de la zone A dans `front/src/components/seance/seance.css`. 19 tests en double retirés. |
 | 2026-12-17 | ESIGN-06 développé (QA ✅, review 🔁 puis corrigée). QR : secret serveur, code HMAC par fenêtre de 30 s, code courant et précédent acceptés (un code vit donc 60 s), `QrService.verifyCode` prêt pour ESIGN-07. `expires_at = ends_at` : si ESIGN-11 permet de modifier `ends_at`, le QR ne suit pas (à traiter dans ESIGN-07). Page d'appel alignée sur la maquette 2.2. Dépendances front ajoutées par `chore/dependances-zone-a`. |
+| 2026-12-17 | ESIGN-07 développé (review ✅). `POST /api/scan` (6 vérifications dans l'ordre, ticket de signature en session 5 min) puis `POST /api/seances/:id/sign` (re-vérification sous verrou). Refus 3 à 5 signalés au formateur via `reportScanRefusal` (journal applicatif, Transmit en ESIGN-08). Limiteurs : 5 scans et 10 signatures par minute et par apprenant (`start/limiter.ts`). **ESIGN-10 doit clôturer via `lockSeance`** pour ne pas croiser une signature en cours. **À signaler à B (ESIGN-11)** : reculer `ends_at` ne prolonge pas le QR (`qr.expires_at` reste la borne), avancer `ends_at` ferme bien le scan. |
 | 2026-12-16 | Décisions à reprendre : les refus de scan ne sont pas historisés en base (ESIGN-07/08 : événement temps réel seulement) ; ESIGN-17 (lien magique) n'a pas de table pour ses jetons. |
 | 2026-12-16 | `Emargement.toApiJson()` exige `preload('student')`. La déconnexion dépend de la clé interne `csrf-secret` de Shield (test F23). |
 

@@ -142,7 +142,8 @@ function assertQrCanBeShown(seance: Seance, now: DateTime) {
   if (isAfter(now, seance.endsAt)) throw new QrExpiredException()
 }
 
-function isAfter(now: DateTime, limit: DateTime) {
+/** Vrai si `now` est strictement après `limit`. */
+export function isAfter(now: DateTime, limit: DateTime) {
   return now.toMillis() > limit.toMillis()
 }
 
