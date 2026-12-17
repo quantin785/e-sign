@@ -224,6 +224,28 @@ describe('ScanPage', () => {
     expect(getRequestsTo(fetchMock, SIGN_ROUTE)).toHaveLength(0)
   })
 
+  it('T54b — un simple appui ou un trait minuscule ne compte pas comme une signature', async () => {
+    openPage({ [SCAN_ROUTE]: json(200, scanResult) })
+    await screen.findByText('Signez votre présence')
+    const pad = screen.getByLabelText(PAD_LABEL)
+    const init = { pointerId: 1, pointerType: 'touch', isPrimary: true }
+
+    // Un appui sans bouger : un point, pas une signature.
+    fireEvent.pointerDown(pad, { ...init, clientX: 10, clientY: 10, buttons: 1 })
+    fireEvent.pointerUp(pad, { ...init, clientX: 10, clientY: 10 })
+    expect(signButton()).toBeDisabled()
+
+    // Un trait de 5 px : toujours trop court.
+    fireEvent.pointerDown(pad, { ...init, clientX: 10, clientY: 10, buttons: 1 })
+    fireEvent.pointerMove(pad, { ...init, clientX: 15, clientY: 10, buttons: 1 })
+    fireEvent.pointerUp(pad, { ...init, clientX: 15, clientY: 10 })
+    expect(signButton()).toBeDisabled()
+
+    // Un vrai tracé active « Valider ».
+    drawStroke('touch')
+    await waitFor(() => expect(signButton()).toBeEnabled())
+  })
+
   it('T55 — envoi : la signature du canvas part une seule fois, le bouton est désactivé pendant l’envoi', async () => {
     const signResponse = pendingReply()
     const { fetchMock } = openPage({ [SCAN_ROUTE]: json(200, scanResult), [SIGN_ROUTE]: signResponse.reply })

@@ -10,8 +10,17 @@ const MAX_PIXEL_RATIO = 2
 /** Identifiant du texte qui décrit la zone de tracé (lu par les lecteurs d'écran). */
 const HINT_ID = 'signature-pad-hint'
 
+/**
+ * Longueur minimale du tracé, en pixels CSS, pour accepter la signature : un simple appui
+ * (un point) ou un trait minuscule ne compte pas comme une signature.
+ */
+const MIN_DRAWING_LENGTH = 30
+
 type SignaturePadProps = {
-  /** Appelée après chaque trait avec l'image PNG (data URL), ou `null` après « Effacer ». */
+  /**
+   * Appelée après chaque trait avec l'image PNG (data URL), ou `null` après « Effacer »
+   * ou tant que le tracé est trop court.
+   */
   onChange: (signature: string | null) => void
   /** Bloque le tracé et le bouton « Effacer » (pendant l'envoi). */
   disabled?: boolean
@@ -30,6 +39,9 @@ function pointIn(canvas: HTMLCanvasElement, event: PointerEvent<HTMLCanvasElemen
 export function SignaturePad({ onChange, disabled = false }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
+  // Longueur totale tracée depuis le dernier « Effacer », et dernier point du trait en cours.
+  const drawnLengthRef = useRef(0)
+  const lastPointRef = useRef({ x: 0, y: 0 })
 
   // Taille réelle du canvas = taille affichée × densité de l'écran (limitée), pour un trait net.
   // Le trait garde le style par défaut du canvas : noir et fin, ce qui garde l'image légère.
@@ -54,6 +66,7 @@ export function SignaturePad({ onChange, disabled = false }: SignaturePadProps) 
     canvas.setPointerCapture(event.pointerId)
     isDrawingRef.current = true
     const { x, y } = pointIn(canvas, event)
+    lastPointRef.current = { x, y }
     context.beginPath()
     context.moveTo(x, y)
   }
@@ -65,6 +78,9 @@ export function SignaturePad({ onChange, disabled = false }: SignaturePadProps) 
     if (!context) return
 
     const { x, y } = pointIn(canvas, event)
+    const last = lastPointRef.current
+    drawnLengthRef.current += Math.hypot(x - last.x, y - last.y)
+    lastPointRef.current = { x, y }
     context.lineTo(x, y)
     context.stroke()
   }
@@ -72,12 +88,14 @@ export function SignaturePad({ onChange, disabled = false }: SignaturePadProps) 
   function endStroke(event: PointerEvent<HTMLCanvasElement>) {
     if (!isDrawingRef.current) return
     isDrawingRef.current = false
-    onChange(event.currentTarget.toDataURL('image/png'))
+    const isLongEnough = drawnLengthRef.current >= MIN_DRAWING_LENGTH
+    onChange(isLongEnough ? event.currentTarget.toDataURL('image/png') : null)
   }
 
   function clear() {
     const canvas = canvasRef.current
     canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+    drawnLengthRef.current = 0
     onChange(null)
   }
 
