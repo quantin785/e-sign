@@ -225,6 +225,65 @@ a {
   color: var(--color-text-muted);
 }
 
+/* ---------- Historique apprenant ---------- */
+.student-history-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.student-history-page__error {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.student-history-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.student-history-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 92px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.student-history-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.student-history-card > div span {
+  color: var(--color-text-muted);
+}
+
+.student-history-status {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--color-present-soft);
+  color: var(--color-present);
+  font-weight: 700;
+}
+
+.student-history-status--open {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+@media (max-width: 720px) {
+  .student-history-card {
+    align-items: flex-start;
+  }
+}
+
 /* ---------- Layouts (en-tête des espaces) ---------- */
 
 .app-header {

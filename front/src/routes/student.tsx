@@ -4,8 +4,9 @@
  */
 import type { RouteObject } from 'react-router'
 import { ComingSoonPage } from '../pages/ComingSoonPage'
+import { HistoryPage } from '../pages/apprenant/historique/HistoryPage'
 
 export const studentRoutes: RouteObject[] = [
-  // Page provisoire, remplacée par ESIGN-14.
   { path: '/apprenant', element: <ComingSoonPage title="Mon espace" /> },
+  { path: '/apprenant/historique', element: <HistoryPage /> },
 ]
