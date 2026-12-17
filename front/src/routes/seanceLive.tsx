@@ -3,6 +3,7 @@
  * sans toucher à `App.tsx`. Les chemins sont absolus.
  */
 import type { RouteObject } from 'react-router'
+import { QrPage } from '../pages/formateur/seance/QrPage'
 import { RollCallPage } from '../pages/formateur/seance/RollCallPage'
 
 /**
@@ -17,7 +18,9 @@ export const seanceLiveTrainerRoutes: RouteObject[] = [
  * Pages plein écran, sans en-tête, pour le projecteur (accès : formateur et admin).
  * URL du contrat : `/formateur/seances/:id/qr`.
  */
-export const seanceLiveFullscreenRoutes: RouteObject[] = []
+export const seanceLiveFullscreenRoutes: RouteObject[] = [
+  { path: '/formateur/seances/:id/qr', element: <QrPage /> },
+]
 
 /**
  * Pages de l'apprenant, sous le layout apprenant (accès : apprenant).
